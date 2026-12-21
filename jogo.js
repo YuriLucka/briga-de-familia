@@ -734,6 +734,7 @@
     lutadorGrande(cpu ? Q[esc.p1] : cur, 52, false, 'P1', '#e0402f', cpu);
     lutadorGrande(cpu ? cur : null, 332, true, 'CPU', '#2b7ad8', false);
     // grade de rostos; o último quadro sorteia
+    var borda = null;
     for (var k = 0; k < Q.length + 1; k++) (function (k) {
       var p = quadroGrade(k), L = GRADE.lado, on = ale ? k === Q.length : k === esc.sel, bloq = cpu && k === esc.p1;
       g.fillStyle = '#1a0a10'; g.fillRect(p.x - 2, p.y - 2, L + 4, L + 4);
@@ -742,11 +743,12 @@
       g.fillStyle = 'rgba(20,8,14,0.75)'; g.fillRect(p.x, p.y + L - 9, L, 9);
       texto(k < Q.length ? (Q[k] === 'enf' ? 'PLANTÃO' : Q[k] === 'ota' ? 'OTAKU' : NOME[Q[k]].toUpperCase()) : 'SORTEIO', p.x + L / 2, p.y + L - 4, 7, on ? '#ffd23f' : '#e8dcc4');
       if (k === esc.p1 && cpu) { g.fillStyle = '#e0402f'; g.fillRect(p.x, p.y, 13, 7); texto('P1', p.x + 6, p.y + 4, 6, '#fff4dc'); g.fillStyle = 'rgba(20,8,14,0.45)'; g.fillRect(p.x, p.y, L, L); }
-      if (on) {
+      // a borda do escolhido é desenhada depois da grade toda, senão os quadros vizinhos cobrem um pedaço dela
+      if (on) borda = function () {
         var cc = cpu ? '#4fd1e8' : '#e0402f', pis = (T * 6 | 0) % 2 ? cc : '#fff4dc';
         g.fillStyle = pis; g.fillRect(p.x - 3, p.y - 3, L + 6, 2); g.fillRect(p.x - 3, p.y + L + 1, L + 6, 2); g.fillRect(p.x - 3, p.y - 3, 2, L + 6); g.fillRect(p.x + L + 1, p.y - 3, 2, L + 6);
         g.fillStyle = cpu ? '#2b7ad8' : '#e0402f'; g.fillRect(p.x + L - 19, p.y, 19, 8); texto(cpu ? 'CPU' : 'P1', p.x + L - 9.5, p.y + 4, 6, '#fff4dc');
-      }
+      };
       botoesTela.push({ x: p.x, y: p.y, w: L, h: L, f: function () {
         if (bloq) return;
         var era = k === Q.length ? esc.ale : esc.sel === k && !esc.ale;
@@ -754,6 +756,7 @@
         if (era) confirma();
       } });
     })(k);
+    if (borda) borda();
     // jeito de ser de quem está no cursor
     var gy = GRADE.y + 2 * (GRADE.lado + GRADE.vao) + 2;
     var txt = ale ? 'A máquina sorteia.' : BIO[cur];
