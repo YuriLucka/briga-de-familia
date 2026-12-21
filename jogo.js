@@ -341,33 +341,103 @@
     A.esp(false);
     g.restore();
   }
-  function barra(x, y, w, h, v, vis, cor, inv) {
-    g.fillStyle = '#1a0a10'; g.fillRect(x - 1, y - 1, w + 2, h + 2);
-    g.fillStyle = '#3a1a20'; g.fillRect(x, y, w, h);
-    var wv = Math.round(w * vis / 100), wa = Math.round(w * v / 100);
-    g.fillStyle = '#fff4dc'; g.fillRect(inv ? x + w - wv : x, y, wv, h);
-    g.fillStyle = cor; g.fillRect(inv ? x + w - wa : x, y, wa, h);
-    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(inv ? x + w - wa : x, y, wa, 1);
+  // ---------- HUD: barras inclinadas em pixel, retrato, placa de nome, emblema do tempo e barra de especial
+  // linha a linha, cada uma deslocada 1 px: dá a inclinação sem serrilhado
+  function inclinada(x, y, w, h, cores, inv, ini, fim) {
+    for (var r = 0; r < h; r++) {
+      var dx = inv ? -(h - 1 - r) : (h - 1 - r), a = Math.round(ini === undefined ? 0 : ini), b = Math.round(fim === undefined ? w : fim);
+      if (b <= a) continue;
+      g.fillStyle = typeof cores === 'string' ? cores : cores[Math.min(cores.length - 1, Math.floor(r / h * cores.length))];
+      if (inv) g.fillRect(x + w - b + dx, y + r, b - a, 1); else g.fillRect(x + a + dx, y + r, b - a, 1);
+    }
+  }
+  var RAMPA_HP = {
+    alto: ['#fff6b8', '#ffe35a', '#ffd23f', '#f5b52a', '#e8961e', '#b86a12'],
+    medio: ['#ffe0a0', '#ffb04a', '#ff9a2f', '#f07a1e', '#d45e14', '#a0420c'],
+    baixo: ['#ffc0a8', '#ff6a50', '#e0402f', '#c82a22', '#a01a18', '#701010']
+  };
+  var RAMPA_ESP = ['#c8fff0', '#6af0d8', '#3ddcc8', '#22b4a8', '#16807a'];
+  var RAMPA_CHEIA = ['#fff8d0', '#ffe070', '#ffb03a', '#ff7a2f', '#d4501a'];
+  var TOPO_CABECA = { kaue: 124, veio: 104, yuri: 120, sirlei: 98, mona: 110, ricari: 97, fran: 99 };
+  function retrato(f, x, y, inv) {
+    g.fillStyle = '#1a0a10'; g.fillRect(x - 1, y - 1, 30, 30);
+    g.fillStyle = '#c89a3a'; g.fillRect(x, y, 28, 28); g.fillStyle = '#f0d080'; g.fillRect(x, y, 28, 1); g.fillRect(x, y, 1, 28);
+    var r = g.createLinearGradient(0, y + 2, 0, y + 26); r.addColorStop(0, '#4a2440'); r.addColorStop(1, '#1e0c18');
+    g.fillStyle = r; g.fillRect(x + 2, y + 2, 24, 24);
+    g.save(); g.beginPath(); g.rect(x + 2, y + 2, 24, 24); g.clip();
+    var cx = x + 14, pe = y + 2 + (TOPO_CABECA[f.q] || 115) - 2;
+    if (inv) { g.translate(cx * 2, 0); g.scale(-1, 1); }
+    A.lutador(g, f.q, cx - 2, pe, false, f.golpeado > 0 ? { t: T, hit: 1 } : { t: T + f.fase, parado: true }, f.golpeado > 0 && (T * 20 | 0) % 2 ? 0.4 : 0);
+    g.restore();
+    if (f.hp <= 25 && (T * 4 | 0) % 2) { g.fillStyle = 'rgba(224,64,47,0.28)'; g.fillRect(x + 2, y + 2, 24, 24); }
+  }
+  function barraVida(f, inv) {
+    var w = 122, h = 9, x = inv ? W - 42 - w : 42, y = 6;
+    inclinada(x - 2, y - 2, w + 4, h + 4, '#1a0a10', inv);
+    inclinada(x - 1, y - 1, w + 2, h + 2, ['#f0d080', '#c89a3a', '#c89a3a', '#8a6420'], inv);
+    inclinada(x, y, w, h, ['#140810', '#2a1218', '#2a1218', '#3a1a20'], inv);
+    var vis = w * Math.max(f.hp, f.hpVis) / 100, v = w * f.hp / 100;
+    inclinada(x, y, w, h, ['#ffb0a0', '#f05040', '#e0402f', '#b02420'], inv, v, vis);
+    var cores = f.hp > 50 ? RAMPA_HP.alto : f.hp > 25 ? RAMPA_HP.medio : RAMPA_HP.baixo;
+    if (f.hp <= 25 && (T * 5 | 0) % 2) cores = RAMPA_HP.medio;
+    inclinada(x, y, w, h, cores, inv, 0, v);
+    // marcas a cada 10%
+    for (var k = 1; k < 10; k++) { var mx = inv ? x + w - Math.round(w * k / 10) : x + Math.round(w * k / 10); for (var r = 2; r < h - 1; r++) { g.fillStyle = 'rgba(26,10,16,0.22)'; g.fillRect(mx + (inv ? -(h - 1 - r) : (h - 1 - r)), y + r, 1, 1); } }
+    // brilho que corre na barra
+    var bx = ((T * 0.6 + (inv ? 0.5 : 0)) % 1.4) * w;
+    if (bx < v) inclinada(x, y + 1, w, 2, 'rgba(255,255,255,0.35)', inv, Math.max(0, bx - 6), Math.min(v, bx + 6));
+  }
+  function barraEspecial(f, inv) {
+    var w = 78, h = 5, x = inv ? W - 34 - w - 14 : 48, y = 19, cheia = f.med >= 100;
+    inclinada(x - 1, y - 1, w + 2, h + 2, '#1a0a10', inv);
+    inclinada(x, y, w, h, '#20323a', inv);
+    var v = Math.round(w * f.med / 100);
+    var cores = cheia ? ((T * 8 | 0) % 2 ? RAMPA_CHEIA : RAMPA_ESP) : RAMPA_ESP;
+    inclinada(x, y, w, h, cores, inv, 0, v);
+    for (var k = 1; k < 4; k++) { var mx = inv ? x + w - Math.round(w * k / 4) : x + Math.round(w * k / 4); for (var r = 0; r < h; r++) { g.fillStyle = '#1a0a10'; g.fillRect(mx + (inv ? -(h - 1 - r) : (h - 1 - r)), y + r, 1, 1); } }
+    var lx = inv ? x - 6 : x + w + 8;
+    if (cheia) {
+      var q = 1 + Math.sin(T * 12) * 0.08;
+      g.save(); g.translate(lx, y + 3); g.scale(q, q); A.texto(g, 'FINAL!', 0, 0, 8, (T * 8 | 0) % 2 ? '#ffd23f' : '#fff4dc', '#1a0a10', inv ? 'right' : 'left'); g.restore();
+      for (var i = 0; i < 4; i++) { var a = T * 6 + i * 1.57, sx = (inv ? x + w - v : x + v) + Math.cos(a) * 4, sy = y + 2 + Math.sin(a) * 4; g.fillStyle = i % 2 ? '#ffd23f' : '#fff4dc'; g.fillRect(Math.round(sx), Math.round(sy), 1, 1); }
+    } else A.texto(g, 'ESPECIAL', lx, y + 3, 6, '#8ac8c0', '#1a0a10', inv ? 'right' : 'left');
+  }
+  function placaNome(f, inv) {
+    var nome = NOME[f.q].toUpperCase(); g.font = 'bold 8px "Pixelify Sans", sans-serif';
+    var w = Math.ceil(g.measureText(nome).width) + 14, h = 9, x = inv ? W - 34 - w - 6 : 40, y = 27;
+    inclinada(x - 1, y - 1, w + 2, h + 2, '#1a0a10', inv);
+    inclinada(x, y, w, h, ['#e0457b', '#c0306a', '#c0306a', '#8a1f4a'], inv);
+    A.texto(g, nome, inv ? x + w - 6 : x + 6, y + 5, 8, '#fff4dc', '#1a0a10', inv ? 'right' : 'left');
+  }
+  function relogio(L) {
+    var x = 192, y = 3, s = Math.ceil(L.tempo), urg = L.tempo < 10 && L.fase === 'luta';
+    // emblema octogonal: cantos cortados em degrau
+    function emblema(d, cor, alt) {
+      for (var r = 0; r < alt; r++) { var m = Math.max(0, 6 - r, 6 - (alt - 1 - r)); g.fillStyle = cor; g.fillRect(x - 19 + d + m, y + r + d, 38 - d * 2 - m * 2, 1); }
+    }
+    emblema(-1, '#1a0a10', 31); emblema(0, '#f0d080', 29); emblema(1, '#c89a3a', 27); emblema(2, urg && (T * 4 | 0) % 2 ? '#5a1418' : '#2a1218', 25);
+    var gr = g.createLinearGradient(0, y + 3, 0, y + 14); gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - 14, y + 3, 28, 10);
+    var q = urg ? 1 + Math.max(0, Math.sin((L.tempo % 1) * Math.PI)) * 0.15 : 1;
+    g.save(); g.translate(x, y + 14); g.scale(q, q);
+    A.texto(g, String(s < 10 ? '0' + s : s), 0, 0, 16, urg ? '#ff6a50' : '#ffd23f', '#1a0a10');
+    g.restore();
+    // vitórias: losangos dos dois lados do emblema
+    for (var i = 0; i < 2; i++) { gema(x - 6 - i * 10, y + 35, L.j.vit > i); gema(x + 6 + i * 10, y + 35, L.c.vit > i); }
+  }
+  function gema(x, y, on) {
+    var c = on ? ['#fff6b8', '#ffd23f', '#c87010'] : ['#5a3a40', '#3a1a20', '#2a1218'];
+    g.fillStyle = '#1a0a10'; g.fillRect(x - 1, y - 4, 3, 9); g.fillRect(x - 4, y - 1, 9, 3); g.fillRect(x - 2, y - 3, 5, 7); g.fillRect(x - 3, y - 2, 7, 5);
+    g.fillStyle = c[1]; g.fillRect(x - 2, y - 1, 5, 3); g.fillRect(x - 1, y - 2, 3, 5); g.fillRect(x, y - 3, 1, 7); g.fillRect(x - 3, y, 7, 1);
+    g.fillStyle = c[0]; g.fillRect(x - 1, y - 2, 1, 2); g.fillStyle = c[2]; g.fillRect(x + 1, y + 1, 1, 2);
   }
   function hud() {
-    var L = luta, j = L.j, c = L.c;
-    function corHp(f) { return f.hp > 50 ? '#ffd23f' : f.hp > 25 ? '#ff9a2f' : '#e0402f'; }
-    barra(8, 7, 156, 8, j.hp, j.hpVis, corHp(j), false);
-    barra(W - 164, 7, 156, 8, c.hp, c.hpVis, corHp(c), true);
-    texto(NOME[j.q].toUpperCase(), 9, 22, 8, '#fff4dc', 'left');
-    texto(NOME[c.q].toUpperCase(), W - 9, 22, 8, '#fff4dc', 'right');
-    g.fillStyle = '#1a0a10'; g.fillRect(176, 3, 32, 20); g.fillStyle = '#2a1218'; g.fillRect(177, 4, 30, 18);
-    texto(String(Math.ceil(L.tempo)), 192, 14, 13, L.tempo < 10 ? '#e0402f' : '#ffd23f');
-    for (var i = 0; i < 2; i++) {
-      g.fillStyle = '#1a0a10'; g.fillRect(166 - i * 7, 18, 5, 5); g.fillRect(213 + i * 7, 18, 5, 5);
-      g.fillStyle = j.vit > i ? '#ffd23f' : '#4a2a2e'; g.fillRect(167 - i * 7, 19, 3, 3);
-      g.fillStyle = c.vit > i ? '#ffd23f' : '#4a2a2e'; g.fillRect(214 + i * 7, 19, 3, 3);
-    }
-    var cheia = (T * 6 | 0) % 2 ? '#fff4dc' : '#ff7a2f';
-    barra(8, 29, 70, 3, j.med, j.med, j.med >= 100 ? cheia : '#3ddcc8', false);
-    barra(W - 78, 29, 70, 3, c.med, c.med, c.med >= 100 ? cheia : '#3ddcc8', true);
-    if (j.med >= 100) texto('FINAL!', 82, 31, 7, cheia, 'left');
-    if (c.med >= 100) texto('FINAL!', W - 82, 31, 7, cheia, 'right');
+    var L = luta;
+    g.fillStyle = 'rgba(20,8,14,0.35)'; g.fillRect(0, 0, W, 40);
+    barraVida(L.j, false); barraVida(L.c, true);
+    barraEspecial(L.j, false); barraEspecial(L.c, true);
+    placaNome(L.j, false); placaNome(L.c, true);
+    retrato(L.j, 6, 5, false); retrato(L.c, W - 34, 5, true);
+    relogio(L);
   }
   function desenhaLuta() {
     var L = luta;
