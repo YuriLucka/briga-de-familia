@@ -11,7 +11,7 @@ Abra a página no navegador do celular, deite o aparelho e toque na tela. O jogo
 - Especial: sozinho, com frente ou com baixo, são três golpes diferentes por lutador.
 - Final: acende quando a barra azul enche. É um supergolpe com animação própria.
 
-O mouse não funciona no jogo: é só toque no celular ou teclado (com `?pc` no endereço). Teclado: setas andam, Z soco, X chute, C defesa, V especial, B final, Esc pausa. Nos menus: setas escolhem, Enter confirma, G abre os golpes, Esc volta.
+O mouse não funciona no jogo: é só toque no celular ou teclado (com `?pc` no endereço). Teclado: setas andam, Z soco, X chute, C defesa, V especial, B final, Esc pausa. Nos menus: setas escolhem, D troca a dificuldade, Enter confirma, G abre os golpes, Esc volta.
 
 Melhor de 3 rounds de 99 segundos, com 3 dificuldades. No menu, toque de novo no lutador escolhido (ou em GOLPES) para ver a lista de golpes com animação, descrição e comando.
 
