@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Briga de Família</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="palco">
+  <canvas id="tela" width="384" height="216" aria-label="Briga de Família"></canvas>
+
+  <div id="controles" hidden>
+    <div id="direcional" aria-label="Direcional">
+      <span class="seta esq"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7z"/></svg></span>
+      <span class="seta baixo"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7z"/></svg></span>
+      <span class="seta dir"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7z"/></svg></span>
+    </div>
+    <div id="botoes">
+      <button data-b="soco" class="b soco">Soco</button>
+      <button data-b="chute" class="b chute">Chute</button>
+      <button data-b="defesa" class="b defesa">Defesa</button>
+      <button data-b="especial" class="b especial">Especial</button>
+      <button data-b="final" class="b final" disabled>Final</button>
+    </div>
+    <button id="pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  </div>
+
+  <div id="aviso" hidden>
+    <div class="caixa">
+      <svg id="aviso-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="50" r="3" fill="currentColor"/></svg>
+      <h1 id="aviso-titulo"></h1>
+      <p id="aviso-texto"></p>
+      <button id="aviso-botao" hidden></button>
+    </div>
+  </div>
+</main>
+<script src="arte.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
