@@ -31,3 +31,6 @@ html,body{margin:0;height:100%;background:#140a0e;color:#fff4dc;font-family:"Bar
 #aviso h1{font:800 8vmin "Barlow Condensed",system-ui,sans-serif;margin:3vmin 0 2vmin;color:#ffd23f}
 #aviso p{font:500 4vmin/1.35 system-ui,sans-serif;margin:0 0 4vmin;color:#e8dcc4}
 #aviso button{font:800 5.5vmin "Barlow Condensed",system-ui,sans-serif;background:#ffd23f;color:#1a0a10;border:.8vmin solid #1a0a10;border-radius:2vmin;padding:2vmin 6vmin}
+
+/* sem mouse: o jogo é só toque e teclado */
+*{cursor:none!important}

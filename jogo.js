@@ -68,6 +68,7 @@
   };
   var NOME_BASICO = { soco: 'Soco', pincelada: 'Pincelada', lixa: 'Lixa', violao: 'Violão', chute: 'Chute', defesa: 'Defesa' };
   var COMANDO = ['Soco', 'Chute', 'Segure Defesa', 'Especial', 'Frente + Especial', 'Baixo + Especial', 'Final (barra cheia)'];
+  var COMANDO_PC = ['Z', 'X', 'Segure C', 'V', 'Seta para frente + V', 'Seta para baixo + V', 'B (barra cheia)'];
   var FIM = {
     kaue: [A.finalKaue, A.FIM_K], veio: [A.finalVeio, A.FIM_V], yuri: [A.finalYuri, A.FIM_Y], sirlei: [A.finalSirlei, A.FIM_S],
     mona: [A.finalMona, A.FIM_M], ricari: [A.finalRicari, A.FIM_R], fran: [A.finalFran, A.FIM_F]
@@ -118,13 +119,15 @@
   // ---------- entrada
   function novaEntrada() { return { esq: false, dir: false, baixo: false, defesa: false, acao: null, acaoT: 0 }; }
   var entJ = novaEntrada(), entC = novaEntrada();
+  // sem mouse: só toque na tela do celular e teclado
+  function eMouse(e) { return e.pointerType === 'mouse'; }
 
   var controles = document.getElementById('controles'), botaoFinal = document.querySelector('.b.final');
   document.querySelectorAll('#botoes .b').forEach(function (b) {
     var nome = b.dataset.b;
     function solta() { b.classList.remove('on'); if (nome === 'defesa') entJ.defesa = false; }
     b.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { }
+      e.preventDefault(); if (eMouse(e)) return; try { b.setPointerCapture(e.pointerId); } catch (er) { }
       b.classList.add('on');
       if (nome === 'defesa') entJ.defesa = true; else { entJ.acao = nome; entJ.acaoT = 0.2; }
     });
@@ -145,7 +148,7 @@
     ana.classList.toggle('baixo', entJ.baixo);
   }
   ana.addEventListener('pointerdown', function (e) {
-    e.preventDefault(); if (anaDedo !== null) return;
+    e.preventDefault(); if (eMouse(e) || anaDedo !== null) return;
     try { ana.setPointerCapture(e.pointerId); } catch (er) { }
     anaDedo = e.pointerId; var r = ana.getBoundingClientRect();
     anaC = [e.clientX, e.clientY]; base.style.left = (e.clientX - r.left) + 'px'; base.style.top = (e.clientY - r.top) + 'px';
@@ -153,11 +156,43 @@
   });
   ana.addEventListener('pointermove', function (e) { if (e.pointerId === anaDedo) anaMove(e); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { ana.addEventListener(ev, function (e) { if (e.pointerId === anaDedo) anaSolta(); }); });
-  document.getElementById('pausa').addEventListener('click', function () { if (estado === 'luta') { pausaMenu = true; controles.hidden = true; } });
+  document.getElementById('pausa').addEventListener('pointerdown', function (e) { if (!eMouse(e)) abrePausa(); });
+  function abrePausa() { if (estado === 'luta' && luta && luta.fase === 'luta' && !pausaMenu) { pausaMenu = true; foco = 0; controles.hidden = true; entJ = novaEntrada(); } }
 
   // teclado, para testar no computador com ?pc
   var TECLA = { ArrowLeft: 'esq', ArrowRight: 'dir', ArrowDown: 'baixo', c: 'defesa' }, ACAO = { z: 'soco', x: 'chute', v: 'especial', b: 'final' };
+  var foco = 0, botoesMenu = [];
+  function menuTecla(k) {
+    var ok = k === 'Enter' || k === ' ' || k === 'z';
+    if (estado === 'titulo') { if (ok) vai('escolha'); return true; }
+    if (estado === 'escolha') {
+      if (k === 'ArrowLeft') esc.sel = (esc.sel + Q.length - 1) % Q.length; else if (k === 'ArrowRight') esc.sel = (esc.sel + 1) % Q.length;
+      else if (k === 'ArrowUp') esc.dif = Math.max(0, esc.dif - 1); else if (k === 'ArrowDown') esc.dif = Math.min(2, esc.dif + 1);
+      else if (k === 'g' || k === 'x') abreGolpes(); else if (ok) comecaLuta();
+      return true;
+    }
+    if (estado === 'golpes') {
+      var n = listaGolpes(Q[esc.sel]).length;
+      if (k === 'ArrowUp') { esc.mov = (esc.mov + n - 1) % n; esc.t0 = T; } else if (k === 'ArrowDown') { esc.mov = (esc.mov + 1) % n; esc.t0 = T; }
+      else if (k === 'ArrowLeft' || k === 'ArrowRight') { esc.sel = (esc.sel + (k === 'ArrowLeft' ? Q.length - 1 : 1)) % Q.length; esc.mov = 0; esc.t0 = T; }
+      else if (k === 'Escape' || k === 'Backspace' || k === 'x') vai('escolha'); else if (ok) comecaLuta();
+      return true;
+    }
+    if (estado === 'luta' && luta) {
+      var menu = pausaMenu || luta.fase === 'fim';
+      if (!menu) { if (k === 'Escape' || k === 'p' || k === 'Enter') { abrePausa(); return true; } return false; }
+      if (pausaMenu && (k === 'Escape' || k === 'p')) { pausaMenu = false; controles.hidden = false; return true; }
+      if (!botoesMenu.length) return true;
+      if (k === 'ArrowLeft' || k === 'ArrowUp') foco = (foco + botoesMenu.length - 1) % botoesMenu.length;
+      else if (k === 'ArrowRight' || k === 'ArrowDown') foco = (foco + 1) % botoesMenu.length;
+      else if (ok) botoesMenu[Math.min(foco, botoesMenu.length - 1)].f();
+      return true;
+    }
+    return false;
+  }
   addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key.indexOf('Arrow') === 0) e.preventDefault();
+    if (!e.repeat && menuTecla(e.key.length === 1 ? e.key.toLowerCase() : e.key)) return;
     if (TECLA[e.key]) entJ[TECLA[e.key]] = true;
     if (ACAO[e.key] && !e.repeat) { entJ.acao = ACAO[e.key]; entJ.acaoT = 0.2; }
   });
@@ -166,6 +201,7 @@
 
   // toques na tela (menus)
   cv.addEventListener('pointerdown', function (e) {
+    if (eMouse(e)) return;
     var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (estado === 'titulo') { telaCheia(); vai('escolha'); return; }
     for (var i = botoesTela.length - 1; i >= 0; i--) { var b = botoesTela[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { b.f(); return; } }
@@ -184,7 +220,7 @@
   }
   var aviso = document.getElementById('aviso'), avIco = document.getElementById('aviso-ico'), avTit = document.getElementById('aviso-titulo'),
     avTxt = document.getElementById('aviso-texto'), avBot = document.getElementById('aviso-botao');
-  avBot.addEventListener('click', function () { telaCheia(); });
+  avBot.addEventListener('pointerdown', function (e) { if (!eMouse(e)) telaCheia(); });
   function mostraAviso(tit, txt, botao, gira) {
     avTit.textContent = tit; avTxt.textContent = txt; avBot.hidden = !botao; if (botao) avBot.textContent = botao;
     avIco.classList.toggle('gira', !!gira); aviso.hidden = false;
@@ -202,7 +238,7 @@
   document.addEventListener('fullscreenchange', confere); document.addEventListener('webkitfullscreenchange', confere);
   document.addEventListener('visibilitychange', function () { if (document.hidden && estado === 'luta') { pausaMenu = true; controles.hidden = true; } });
 
-  function vai(e) {
+  function vai(e) { foco = 0;
     estado = e; eT = 0; controles.hidden = e !== 'luta'; confere();
   }
 
@@ -559,11 +595,19 @@
     g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(x, y, w, 2);
     if (forte) A.texto(g, txt, x + w / 2, y + h / 2 + 1, 11, '#1a0a10', null); else escreve(txt, x + w / 2, y + h / 2 + 1, 11, '#fff4dc', null);
     botoesTela.push({ x: x, y: y, w: w, h: h, f: f });
+    if (estado === 'luta') {
+      var i = botoesMenu.length; botoesMenu.push({ f: f });
+      if (!TOQUE && i === foco) { g.fillStyle = '#fff4dc'; g.fillRect(x - 3, y - 3, w + 6, 2); g.fillRect(x - 3, y + h + 1, w + 6, 2); g.fillRect(x - 3, y - 3, 2, h + 6); g.fillRect(x + w + 1, y - 3, 2, h + 6); }
+    }
+  }
+  function comecaLuta() {
+    var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
+    novaLuta(Q[esc.sel], sorteia(outros), esc.dif); vai('vs');
   }
 
   function desenhaTitulo() {
     A.capa(g, null, T);
-    if ((T * 2 | 0) % 2 === 0) texto('TOQUE PARA JOGAR', 192, 204, 11, '#fff4dc');
+    if ((T * 2 | 0) % 2 === 0) texto(TOQUE ? 'TOQUE PARA JOGAR' : 'APERTE ENTER PARA JOGAR', 192, 204, 11, '#fff4dc');
   }
   function desenhaEscolha() {
     var q = Q[esc.sel];
@@ -586,7 +630,7 @@
       if (on) A.texto(g, DIF[k].nome, bx + 30, 202, 10, '#1a0a10', null); else escreve(DIF[k].nome, bx + 30, 202, 10, '#e8dcc4', null);
       botoesTela.push({ x: bx, y: 192, w: 60, h: 18, f: function () { esc.dif = k; } });
     })(d);
-    corpo('Toque de novo no lutador para ver os golpes', 192, 41, 8, '#ffd23f');
+    corpo(TOQUE ? 'Toque de novo no lutador para ver os golpes' : 'Setas: lutador e dificuldade  ·  G: golpes  ·  Enter: lutar', 192, 41, 8, '#ffd23f');
     botao('GOLPES', 206, 189, 78, 22, abreGolpes);
     botao('LUTAR!', 290, 189, 86, 22, function () {
       var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
@@ -606,8 +650,8 @@
     var ks = golpesDe(q);
     return ks.map(function (m, i) {
       var nome = i < 3 ? NOME_BASICO[m] : NOME_GOLPE[m], d = i === 0 ? (DESC_SOCO[q] || DESC[m]) : DESC[m];
-      return { mov: m, nome: nome, desc: d, cmd: COMANDO[i] };
-    }).concat([{ mov: 'final', nome: 'Golpe final', desc: DESC_FIM[q], cmd: COMANDO[6] }]);
+      return { mov: m, nome: nome, desc: d, cmd: (TOQUE ? COMANDO : COMANDO_PC)[i] };
+    }).concat([{ mov: 'final', nome: 'Golpe final', desc: DESC_FIM[q], cmd: (TOQUE ? COMANDO : COMANDO_PC)[6] }]);
   }
   function desenhaPrevia(q, item, t) {
     var alvo = q === 'kaue' ? 'yuri' : 'kaue', X = 150, d = 82;
@@ -650,6 +694,7 @@
     texto(it.cmd.toUpperCase(), px, py + ph + 9, 9, '#ffd23f', 'left');
     CORPO = true; var lin = quebra(it.desc, pw, 8); CORPO = false;
     lin.slice(0, 2).forEach(function (l, i) { corpo(l, px, py + ph + 20 + i * 10, 8, '#f4ead6', 'left'); });
+    if (!TOQUE) corpo('Setas: golpe e lutador  ·  Esc: voltar  ·  Enter: lutar', 184, 202, 7, '#9fe0d6');
     botao('VOLTAR', 8, 192, 70, 20, function () { vai('escolha'); });
     botao('LUTAR!', 290, 192, 86, 20, function () {
       var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
@@ -676,7 +721,7 @@
       T += dt; eT += dt;
       if (estado === 'luta' && !pausaMenu) atualizaLuta(dt);
     }
-    botoesTela = []; FILA = [];
+    botoesTela = []; botoesMenu = []; FILA = [];
     g.save();
     if (estado === 'titulo') desenhaTitulo();
     else if (estado === 'escolha') desenhaEscolha();
