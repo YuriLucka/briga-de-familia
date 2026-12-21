@@ -59,7 +59,16 @@ Spr.prototype.poe = function (g, X, Y, flip, flash, semContorno, extra) {
   var w = this.w, h = this.h, c = this.c;
   if (!this.cv) { this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.cx = this.cv.getContext('2d'); this.img = this.cx.createImageData(w, h); this.u = new Uint32Array(this.img.data.buffer); }
   var u = this.u; u.set(c);
-  if (!semContorno) for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = y * w + x; if (c[i]) continue; if ((x > 0 && c[i - 1]) || (x < w - 1 && c[i + 1]) || (y > 0 && c[i - w]) || (y < h - 1 && c[i + w])) u[i] = INK; }
+  if (!semContorno) {
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = y * w + x; if (c[i]) continue; if ((x > 0 && c[i - 1]) || (x < w - 1 && c[i + 1]) || (y > 0 && c[i - w]) || (y < h - 1 && c[i + w])) u[i] = INK; }
+    // luz de recorte: pixel de borda virado para cima e para a esquerda ganha brilho; o de baixo, sombra
+    for (var y2 = 1; y2 < h - 1; y2++) for (var x2 = 1; x2 < w - 1; x2++) {
+      var j2 = y2 * w + x2, cc = c[j2]; if (!cc) continue;
+      var k2 = !c[j2 - w] && !c[j2 - w - 1] ? 1.22 : !c[j2 - 1] ? 1.1 : !c[j2 + w] ? 0.82 : 0; if (!k2) continue;
+      var r2 = Math.min(255, (cc & 255) * k2) | 0, g2 = Math.min(255, (cc >> 8 & 255) * k2) | 0, b2 = Math.min(255, (cc >> 16 & 255) * k2) | 0;
+      u[j2] = (0xff000000 | (b2 << 16) | (g2 << 8) | r2) >>> 0;
+    }
+  }
   if (flash) { var k = C('#fff4dc'); for (var j = 0; j < u.length; j++) if (u[j] && u[j] !== INK && (BAY[((j / w | 0) & 3) * 4 + (j % w & 3)] / 16) < flash) u[j] = k; }
   this.cx.putImageData(this.img, 0, 0);
   if (extra) { this.cx.save(); this.cx.globalCompositeOperation = 'source-atop'; this.cx.translate(this.ox, this.oy); extra(this.cx); this.cx.restore(); }
@@ -148,6 +157,9 @@ function kaue(S, p) {
   for (var i = 0; i < 10; i++) S.set(hx - 1 + (i % 5) * 2 + (i > 4 ? 1 : 0), hy + 6 + (i > 4 ? 2 : 0), KP[2]);
   S.ell(hx - 0.5, hy - 5.5, 8.2, 5.4, KH); S.cap(hx - 7, hy - 4, hx - 6, hy + 2, 2.4, 1.8, KH, -0.2); S.ell(hx + 4, hy - 6.5, 4.4, 2.4, KH, 0.2);
   for (var j = 0; j < 5; j++) S.set(hx - 5 + j * 3, hy - 11 + (j % 2), KH[3]);
+  // faixa de suor da academia
+  for (var fz = -8; fz <= 7; fz++) { S.set(hx + fz, hy - 6 + Math.round(fz * 0.12), fz > 3 ? '#ff6a50' : '#d23b2f'); S.set(hx + fz, hy - 5 + Math.round(fz * 0.12), '#9a1e1a'); }
+  S.set(hx - 9, hy - 5, '#d23b2f'); S.set(hx - 10, hy - 4, '#9a1e1a'); S.set(hx + 1, hy - 6, '#ffffff');
   S.rect(hx + 3, hy - 1, 3, 2, '#f4efe6'); S.set(hx + 5, hy - 1, '#2a1a12'); S.set(hx + 5, hy, '#2a1a12');
   S.rect(hx + 2, hy - 3, 5, 1, KH[0]); S.set(hx + 6, hy - 4, KH[0]);
   S.cap(hx + 7, hy - 1, hx + 8.6, hy + 3, 1.3, 1.7, KP, 0.25); S.set(hx + 7, hy + 3, KP[1]);
@@ -218,7 +230,10 @@ function veio(S, p) {
   S.cap(1 + x, -76 + y, 2 + x, -82 + y, 4.3, 4, VP, -0.2);
   S.ell(hx, hy, 7.6, 8.6, VP); S.ell(hx + 1.5, hy + 4.5, 6.6, 5, VP); S.ell(hx - 4, hy + 0.5, 2.4, 3.4, VP, -0.3); S.set(hx - 4, hy + 1, VP[1]);
   S.ell(hx - 6, hy - 0.5, 3.6, 6.2, VH); S.ell(hx - 7, hy + 4, 2.6, 3, VH, -0.2); S.ell(hx - 3, hy - 6.5, 5, 2.6, VH, 0.1); S.set(hx + 1, hy - 9, VH[3]); S.set(hx + 3, hy - 9, VH[2]);
-  S.line(hx + 1, hy - 5, hx + 5, hy - 5, VP[2]); S.line(hx + 2, hy - 3.5, hx + 5, hy - 3.5, VP[2]);
+  // boina de pintor
+  var BO = rampa(['#3a0a14', '#5a1220', '#7a1c2c', '#9a2a3a', '#b84050']);
+  S.ell(hx - 2, hy - 7.5, 9, 3.6, BO, 0.1); S.ell(hx + 1, hy - 8.5, 6, 2.6, BO, 0.35); S.rect(hx - 1, hy - 12, 2, 2, BO[1]); S.line(hx - 10, hy - 5, hx + 6, hy - 5, BO[0]);
+  S.line(hx + 1, hy - 4, hx + 5, hy - 4, VP[2]); S.line(hx + 2, hy - 3, hx + 5, hy - 3, VP[2]);
   S.rect(hx + 2, hy - 2, 6, 2, VH[3]); S.set(hx + 7, hy - 3, VH[4]);
   S.ell(hx + 5, hy + 0.5, 3, 2.6, rampa(['#1c1620', '#2b2230'])); S.ell(hx + 5, hy + 0.5, 2, 1.6, rampa(['#6f9fb4', '#9fd0e0', '#d4eef5'])); S.set(hx + 6, hy - 0.5, '#ffffff'); S.line(hx + 2, hy, hx - 3, hy - 1, '#2b2230');
   S.cap(hx + 7, hy - 1, hx + 9.6, hy + 3, 1.6, 2.2, VP, 0.25); S.set(hx + 9, hy + 3, '#d98a7a'); S.set(hx + 3, hy + 3, '#e39a88'); S.set(hx + 2, hy + 4, '#e39a88');
@@ -474,6 +489,7 @@ function sirlei(S, p) {
   [[-8, -36], [6, -32], [14, -28], [-2, -27], [-12, -29], [10, -52], [-4, -60], [4, -44]].forEach(function (q) { S.set(q[0] + x, q[1] + y, '#f2c230'); S.set(q[0] + x + 1, q[1] + y, '#ffe9a0'); S.set(q[0] + x, q[1] + y + 1, '#ee7a68'); });
   S.rect(-11 + x, -48 + y, 25, 2, VX[1]);
   S.poly([[-5 + x, -73 + y], [8 + x, -73 + y], [2 + x, -65 + y]], SP2, 0.1);
+  for (var pr = 0; pr < 7; pr++) { var pxx = -4 + pr * 2 + x, pyy = -72 + Math.round(Math.sin(pr / 6 * Math.PI) * 4) + y; S.set(pxx, pyy, '#fbf6ec'); S.set(pxx, pyy + 1, '#b8b0a4'); }
   // cabeça e cachos
   var hx = 2 + x - hit * 3, hy = -82 + y;
   S.cap(1 + x, -70 + y, 2 + x, -75 + y, 4.2, 4, SP2, -0.2);
@@ -549,6 +565,10 @@ function mona(S, p) {
   S.ell(hx, hy, 7.8, 8.6, MP); S.ell(hx + 1.4, hy + 4.4, 7, 5, MP); S.ell(hx - 4, hy, 2.3, 3.1, MP, -0.3); S.set(hx - 4, hy, MP[1]);
   S.ell(hx - 0.5, hy - 5.4, 8.2, 4.6, KH); S.ell(hx + 4.5, hy - 6, 4, 2.4, KH, 0.25); S.cap(hx - 7, hy - 3, hx - 6.5, hy + 1, 2.2, 1.8, KH, -0.2);
   for (var j = 0; j < 4; j++) S.set(hx - 4 + j * 3, hy - 10, KH[3]);
+  // máscara de dormir empurrada para a testa: maratona de dorama até de madrugada
+  var MS = rampa(['#8a1a4a', '#c0306a', '#e0457b', '#ff8fb8']);
+  S.ell(hx + 2.5, hy - 6, 6, 2.4, MS, 0.2); S.line(hx - 4, hy - 6, hx - 7, hy - 4, MS[1]);
+  S.set(hx + 1, hy - 6, '#1a0a14'); S.set(hx + 2, hy - 5, '#1a0a14'); S.set(hx + 4, hy - 6, '#1a0a14'); S.set(hx + 5, hy - 5, '#1a0a14'); S.set(hx + 7, hy - 7, '#ffd0e0');
   S.rect(hx + 3, hy - 1, 3, 2, '#f4efe6'); S.set(hx + 5, hy - 1, '#2a1a12'); S.set(hx + 5, hy, '#2a1a12'); S.rect(hx + 2, hy - 3, 5, 1, KH[0]);
   S.cap(hx + 7, hy, hx + 8.6, hy + 3, 1.3, 1.6, MP, 0.25); S.set(hx + 3, hy + 3, '#d98a7a');
   if (hit) S.rect(hx + 5, hy + 5, 3, 2, '#3a1414'); else if (le || po) { S.rect(hx + 4, hy + 5, 4, 1, '#7a3b2e'); S.set(hx + 3, hy + 4, '#7a3b2e'); S.set(hx + 8, hy + 4, '#7a3b2e'); } else S.rect(hx + 5, hy + 5, 3, 1, '#7a3b2e');
@@ -606,6 +626,7 @@ function ricari(S, p) {
   S.ell(hx, hy, 5.8, 6.6, RP); S.ell(hx + 1.2, hy + 3.4, 5, 3.6, RP);
   S.ell(hx - 1, hy - 4, 6.6, 4.2, CB); S.poly([[hx - 3, hy - 7], [hx + 6, hy - 5], [hx + 5, hy - 2], [hx + 1, hy - 3]], CB, 0.2); S.cap(hx - 5.5, hy - 3, hx - 5.5, hy + 6, 2.2, 1.6, CB, -0.2);
   S.set(hx - 3, hy - 7, CB[5]); S.set(hx, hy - 8, CB[5]); S.set(hx + 3, hy - 6, CB[5]); S.line(hx - 7, hy + 4, hx - 8, hy + 14, CB[4]);
+  if (!p.camila) { S.caixa(hx - 9, hy - 3, 4, 5, rampa(['#a02458', '#e0457b', '#ff8fb8']), 0.3); S.set(hx - 8, hy - 3, '#ffd0e0'); S.line(-7 + x, -49 + y, 8 + x, -49 + y, '#e0b23a'); S.set(1 + x, -49 + y, '#fff0a0'); }
   S.rect(hx + 3, hy - 1, 2, 2, '#f4efe6'); S.set(hx + 4, hy - 1, '#2a1a12'); S.set(hx + 4, hy, '#2a1a12');
   S.line(hx + 2, hy - 2, hx + 5, hy - 2, '#120a08'); S.set(hx + 6, hy - 3, '#120a08'); S.line(hx + 2, hy - 4, hx + 5, hy - 4 - (cr ? 1 : 0), CB[1]);
   S.set(hx + 6, hy + 1, RP[2]); S.set(hx + 3, hy + 2, '#f08aa0'); S.set(hx + 2, hy + 2, '#f08aa0'); S.set(hx - 3, hy + 2, '#f2c230');
@@ -677,6 +698,7 @@ function fran(S, p) {
   var vb = !vi && !sm2 && !ta;
   S.cap(-8 + x, -78 + y, -15 + x, -65 + y, 4, 3.4, FP, -0.4); S.cap(-15 + x, -65 + y, -11 + x, -56 + y, 3.4, 3, FP, -0.4); S.ell(-11 + x, -55 + y, 2.6, 2.2, FP, -0.3);
   S.set(-11 + x, -70 + y, '#1f6f78'); S.set(-12 + x, -68 + y, '#1f6f78'); S.set(-10 + x, -67 + y, '#d23b2f');
+  S.cap(-15 + x, -61 + y, -12 + x, -58 + y, 2.6, 2.6, rampa(['#08070a', '#16141a', '#24212a']), 0); S.set(-14 + x, -61 + y, '#e6e6ee'); S.set(-12 + x, -59 + y, '#e6e6ee');
   // tronco: camiseta de rock, reta
   S.cap(x, -74 + y, x, -55 + y, 9.6, 10, CR); S.caixa(-10 + x, -56 + y, 21, 5, CR, -0.6); S.line(-10 + x, -52 + y, 10 + x, -52 + y, CR[0]);
   S.ell(1 + x, -73 + y, 10.4, 7.4, CR); S.ell(5 + x, -72 + y, 4.4, 3.8, CR, 0.25);

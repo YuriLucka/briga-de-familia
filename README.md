@@ -20,6 +20,7 @@ No iPhone o Safari não deixa sites entrarem em tela cheia. Use "Adicionar à Te
 ## Arquivos
 
 - `arte.js`: o motor de pixel art. Desenha lutadores, golpes, cenários, golpes finais e a capa.
+- `som.js`: sons e música feitos na hora com Web Audio, sem arquivos de áudio. Liga e desliga na pausa ou com a tecla M.
 - `jogo.js`: o jogo (telas, luta, máquina, controles, tela cheia e orientação).
 - `index.html`, `estilo.css`, `manifest.webmanifest`: a página.
 
