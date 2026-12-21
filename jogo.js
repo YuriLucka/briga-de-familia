@@ -122,7 +122,7 @@
   // sem mouse: só toque na tela do celular e teclado
   function eMouse(e) { return e.pointerType === 'mouse'; }
 
-  var controles = document.getElementById('controles'), botaoFinal = document.querySelector('.b.final');
+  var controles = document.getElementById('controles'), botaoFinal = document.querySelector('.b.final'); var botaoEsp = document.querySelector('.b.especial');
   document.querySelectorAll('#botoes .b').forEach(function (b) {
     var nome = b.dataset.b;
     function solta() { b.classList.remove('on'); if (nome === 'defesa') entJ.defesa = false; }
@@ -136,7 +136,7 @@
   // analógico flutuante: a base aparece onde o dedo encosta na metade esquerda; o pino segue o dedo
   var ana = document.getElementById('analogico'), base = ana.querySelector('.base'), pino = ana.querySelector('.pino'), anaDedo = null, anaC = null;
   function anaSolta() {
-    anaDedo = null; ana.classList.remove('ativo', 'baixo'); base.style.left = base.style.top = ''; pino.style.transform = '';
+    anaDedo = null; ana.classList.remove('ativo', 'baixo', 'dir', 'esq'); base.style.left = base.style.top = ''; pino.style.transform = '';
     entJ.esq = entJ.dir = entJ.baixo = false;
   }
   function anaMove(e) {
@@ -145,7 +145,7 @@
     pino.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     var nx = dx / raio, ny = dy / raio;
     entJ.dir = nx > 0.35; entJ.esq = nx < -0.35; entJ.baixo = ny > 0.5;
-    ana.classList.toggle('baixo', entJ.baixo);
+    ana.classList.toggle('baixo', entJ.baixo); ana.classList.toggle('dir', entJ.dir); ana.classList.toggle('esq', entJ.esq);
   }
   ana.addEventListener('pointerdown', function (e) {
     e.preventDefault(); if (eMouse(e) || anaDedo !== null) return;
@@ -865,6 +865,7 @@
     if (estado === 'luta' && luta) {
       var cheia = luta.j.med >= 100;
       botaoFinal.disabled = !cheia; botaoFinal.classList.toggle('cheia', cheia);
+      botaoEsp.style.setProperty('--esp', (Math.min(100, luta.j.med) / 100 * 3).toFixed(2));
     }
     requestAnimationFrame(quadro);
   }
