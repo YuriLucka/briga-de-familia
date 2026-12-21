@@ -443,13 +443,14 @@ function yuri(S, p) {
   // braços da frente
   if (p.defesa) {  S.cap(13 + x, -84 + y, 22 + x, -90 + y, 5.4, 4.6, HO); S.cap(22 + x, -90 + y, 17 + x, -106 + y, 4.6, 4.1, HO); S.ell(16 + x, -108 + y, 3.2, 2.8, YP); }
   else if (mo !== undefined && mo < 0.5) {
-    S.cap(-9 + x, -70 + y, -4 + x, -112 + y, 4.8, 4.2, HO, -0.2); S.cap(13 + x, -84 + y, 14 + x, -112 + y, 5.2, 4.4, HO);
+    S.cap(13 + x, -84 + y, 14 + x, -112 + y, 5.2, 4.4, HO); S.cap(-9 + x, -70 + y, -4 + x, -112 + y, 4.8, 4.2, HO, -0.2);
     monitorP(S, -11 + x, -140 + y); S.ell(-4 + x, -114 + y, 3, 2.6, YP); S.ell(14 + x, -114 + y, 3, 2.6, YP);
   } else if (mo !== undefined || dg) {
     var w = dg ? Math.round(Math.sin(t * 40)) : 0;
-    S.cap(-9 + x, -70 + y, 22 + x, -78 + y + w, 4.8, 4.2, HO, -0.15); S.ell(25 + x, -78 + y + w, 3, 2.6, YP, -0.1);
+    // braço esquerdo (ombro da frente) primeiro; o direito fica por cima, como na guarda
     S.cap(13 + x, -84 + y, 26 + x, -76 + y, 5.4, 4.6, HO); S.cap(26 + x, -76 + y, 34 + x, -82 + y - w, 4.6, 4.2, HO); S.ell(37 + x, -82 + y - w, 3, 2.6, YP);
     if (dg) for (var i = 0; i < 4; i++) S.set(39 + x + i, -84 + y + ((i + Math.round(t * 30)) % 3), '#3ddc84');
+    S.cap(-9 + x, -70 + y, 22 + x, -78 + y + w, 4.8, 4.2, HO, -0.15); S.ell(25 + x, -78 + y + w, 3, 2.6, YP, -0.1);
   } else {
     
     var fx = lerp(23, 50, k) + x, fy = lerp(-92, -88, k) + y, ex = lerp(22, 32, k) + x, ey = lerp(-71, -86, k) + y;
