@@ -265,7 +265,7 @@
   function som(n) { if (window.SOM) SOM.toca(n); }
   function vai(e) { foco = 0;
     if (e === 'escolha' && estado !== 'golpes' && estado !== 'mapa') { esc.fase = 'p1'; esc.ale = false; esc.sel = esc.p1; }
-    if (window.SOM) { if (e !== estado && e !== 'luta' && estado !== 'titulo') som(e === 'escolha' && (estado === 'golpes' || estado === 'luta') ? 'volta' : 'ok'); SOM.musica(e === 'luta' ? 'luta' : 'menu'); }
+    if (window.SOM) { if (e !== estado && e !== 'luta' && estado !== 'titulo') som(e === 'escolha' && (estado === 'golpes' || estado === 'luta') ? 'volta' : 'ok'); SOM.musica(e === 'luta' && luta ? luta.mapa : 'menu'); }
     estado = e; eT = 0; controles.hidden = e !== 'luta'; confere();
   }
 
@@ -479,7 +479,7 @@
   function fimRound() {
     var L = luta;
     if (L.vencedor) L.vencedor.vit++;
-    if (L.j.vit >= 2 || L.c.vit >= 2) { L.fase = 'fim'; L.fT = 0; controles.hidden = true; som(L.j.vit >= 2 ? 'vitoria' : 'derrota'); if (window.SOM) SOM.musica(null); return; }
+    if (L.j.vit >= 2 || L.c.vit >= 2) { L.fase = 'fim'; L.fT = 0; controles.hidden = true; som(L.j.vit >= 2 ? 'vitoria' : 'derrota'); if (window.SOM) setTimeout(function () { if (luta === L && L.fase === 'fim') SOM.musica(L.j.vit >= 2 ? 'vitoria' : 'derrota'); }, 1200); if (window.SOM) SOM.musica(null); return; }
     if (L.vencedor) L.round++;
     novoRound();
   }
