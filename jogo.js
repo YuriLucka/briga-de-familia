@@ -34,19 +34,20 @@
     FILA = []; vg.setTransform(1, 0, 0, 1, 0, 0); vg.globalAlpha = 1;
   }
 
-  var Q = ['kaue', 'veio', 'yuri', 'sirlei', 'mona', 'ricari', 'fran'];
-  var NOME = { kaue: 'Kaue', veio: 'Véio', yuri: 'Yuri', sirlei: 'Sirlei', mona: 'Mona', ricari: 'Ricari', fran: 'Fran' };
+  var Q = ['kaue', 'veio', 'yuri', 'sirlei', 'mona', 'enf', 'ricari', 'fran'];
+  var NOME = { kaue: 'Kaue', veio: 'Véio', yuri: 'Yuri', sirlei: 'Sirlei', mona: 'Mona', ricari: 'Ricari', fran: 'Fran', enf: 'Mona Plantão' };
   var NOME_GOLPE = {
     lata: 'Lata voadora', gole: 'Gole e investida', gancho: 'Gancho', respingo: 'Respingo', moldura: 'Moldura', borrao: 'Borrão',
     binario: 'Código binário', ctrlz: 'Ctrl+Z', monitor: 'Monitor voador', pinscher: 'Pinscher', pitbull: 'Pitbull', buldogue: 'Buldogue',
     suspiro: 'Suspiro', rebolada: 'Rebolada', romance: 'Romance', esmalte: 'Esmalte', alicate: 'Alicate', critica: 'Crítica',
-    tatuagem: 'Tatuagem', violada: 'Violada', mosh: 'Mosh'
+    tatuagem: 'Tatuagem', violada: 'Violada', mosh: 'Mosh', prontuario: 'Letra de plantão', injecao: 'Só uma picadinha', pressao: 'Medir a pressão'
   };
   var BIO = {
     kaue: 'Joga no PC, vive na academia e não larga o energético.', veio: 'Pintor. Transforma qualquer briga num quadro.',
     yuri: 'Programador. Resolve tudo com código, ou com o monitor.', sirlei: 'Não sai de casa sem os três cachorros.',
     mona: 'Maratona dorama e lê romance picante sem vergonha nenhuma.', ricari: 'Baixinha porém nervosa. Nail designer de mão cheia.',
-    fran: 'Tatuadora. Não larga o violão nem no meio da briga.'
+    fran: 'Tatuadora. Não larga o violão nem no meio da briga.',
+    enf: 'Técnico de enfermagem. Doze horas de plantão, café frio e paciência infinita, até acabar.'
   };
   var DESC = {
     soco: 'Soco rápido de curta distância.', chute: 'Chute de média distância, alcança mais que o soco.', defesa: 'Segure para bloquear: o golpe tira bem menos vida.',
@@ -57,21 +58,24 @@
     pinscher: 'Solta o pinscher, que corre e morde.', pitbull: 'A pitbull salta no adversário. O mais forte dos três.', buldogue: 'O buldogue vai devagar, mas chega.',
     suspiro: 'Suspira e manda um coração apaixonado.', rebolada: 'Vira de costas e empurra o adversário na rebolada.', romance: 'Lê o romance e faz uma pose que ninguém esperava.',
     esmalte: 'Arremessa um vidro de esmalte.', alicate: 'Belisca com o alicate de cutícula.', critica: 'Critica a unha do adversário: dano psicológico, passa pela defesa.',
-    tatuagem: 'Faz uma tatuagem engraçada no adversário.', violada: 'Gira o violão e acerta em cheio.', mosh: 'Pula no adversário como num show de rock.'
+    tatuagem: 'Faz uma tatuagem engraçada no adversário.', violada: 'Gira o violão e acerta em cheio.', mosh: 'Pula no adversário como num show de rock.',
+    prancheta: 'Pancada com a prancheta do plantão.', prontuario: 'Rabisca uma anotação que só ele entende e atira. Quem tenta ler fica com os comandos trocados.',
+    injecao: 'Avança com uma seringa gigante. O adversário fica tonto.', pressao: 'Prende a braçadeira no braço do adversário e bombeia. Passa pela defesa.'
   };
   var DESC_SOCO = { sirlei: 'Empurrão com bronca incluída.', yuri: 'Soco de quem passou a noite programando.', kaue: 'Soco de quem treina todo dia na academia.', mona: 'Soco entre um capítulo e outro.' };
   var DESC_FIM = {
     kaue: 'Toma 5 energéticos seguidos e sai dando murro.', veio: 'Pinta o adversário num quadro, pincelada por pincelada, e assina.',
     yuri: 'Formata o adversário, que vira bebê por alguns segundos e apanha.', sirlei: 'Tricota um casulo de lã em volta do adversário.',
     mona: 'Três poses do livro e uma chave de coxa no fim.', ricari: 'Manda a Isa, que chora e chama as avós Sirlei e Conceição.',
-    fran: 'Chama a Camila, que obriga o adversário a posar para fotos. Distraído, leva um socão.'
+    fran: 'Chama a Camila, que obriga o adversário a posar para fotos. Distraído, leva um socão.',
+    enf: 'Deita o adversário na maca e sai empurrando até bater na parede. Ele volta engessado.'
   };
-  var NOME_BASICO = { soco: 'Soco', pincelada: 'Pincelada', lixa: 'Lixa', violao: 'Violão', chute: 'Chute', defesa: 'Defesa' };
+  var NOME_BASICO = { prancheta: 'Prancheta', soco: 'Soco', pincelada: 'Pincelada', lixa: 'Lixa', violao: 'Violão', chute: 'Chute', defesa: 'Defesa' };
   var COMANDO = ['Soco', 'Chute', 'Segure Defesa', 'Especial', 'Frente + Especial', 'Baixo + Especial', 'Final (barra cheia)'];
   var COMANDO_PC = ['Z', 'X', 'Segure C', 'V', 'Seta para frente + V', 'Seta para baixo + V', 'B (barra cheia)'];
   var FIM = {
     kaue: [A.finalKaue, A.FIM_K], veio: [A.finalVeio, A.FIM_V], yuri: [A.finalYuri, A.FIM_Y], sirlei: [A.finalSirlei, A.FIM_S],
-    mona: [A.finalMona, A.FIM_M], ricari: [A.finalRicari, A.FIM_R], fran: [A.finalFran, A.FIM_F]
+    mona: [A.finalMona, A.FIM_M], ricari: [A.finalRicari, A.FIM_R], fran: [A.finalFran, A.FIM_F], enf: [A.finalEnf, A.FIM_E]
   };
   // projéteis: [início, fim, distância percorrida em função do tempo, dano]
   var PROJ = {
@@ -83,14 +87,15 @@
     suspiro: [0.25, 1.15, function (tt) { return 30 + (tt - 0.25) / 0.9 * 150; }, 9],
     pinscher: [0.15, 1.1, function (tt) { return -24 + (tt - 0.15) * 260; }, 8],
     pitbull: [0.15, 1.3, function (tt) { return 38 + (tt - 0.15) * 170; }, 12],
-    buldogue: [0.15, 1.6, function (tt) { return 22 + (tt - 0.15) * 90; }, 10]
+    buldogue: [0.15, 1.6, function (tt) { return 22 + (tt - 0.15) * 90; }, 10],
+    prontuario: [0.45, 1.3, function (tt) { return 34 + (tt - 0.45) * 190; }, 7]
   };
   // golpes de contato (o momento e o alcance vêm da tabela IMP da arte)
   // alcance extra além do desenho do golpe (corpo do adversário e golpes de agarrar)
   var ALCANCE = { romance: 46, gancho: 10 };
-  var DANO = { soco: 6, pincelada: 6, lixa: 6, violao: 7, chute: 8, gancho: 13, gole: 12, borrao: 11, rebolada: 11, romance: 15, alicate: 10, violada: 12, mosh: 12 };
+  var DANO = { soco: 6, pincelada: 6, lixa: 6, violao: 7, chute: 8, gancho: 13, gole: 12, borrao: 11, rebolada: 11, romance: 15, alicate: 10, violada: 12, mosh: 12, prancheta: 7, injecao: 12 };
   // golpes especiais sem contato direto: [momento, distância mínima, distância máxima, dano, passa pela defesa]
-  var TRUQUE = { moldura: [0.7, 50, 135, 12, false], critica: [1.5, 0, 999, 11, true], tatuagem: [1.5, 0, 135, 12, false] };
+  var TRUQUE = { moldura: [0.7, 50, 135, 12, false], critica: [1.5, 0, 999, 11, true], tatuagem: [1.5, 0, 135, 12, false], pressao: [0.55, 0, 66, 12, true] };
   var DIF = [
     { nome: 'FÁCIL', pensa: 0.5, bloq: 0.12, agre: 0.35, mult: 0.7 },
     { nome: 'NORMAL', pensa: 0.3, bloq: 0.35, agre: 0.55, mult: 1 },
@@ -166,7 +171,7 @@
     var ok = k === 'Enter' || k === ' ' || k === 'z';
     if (estado === 'titulo') { if (ok) vai('escolha'); return true; }
     if (estado === 'escolha') {
-      // cursor na grade 4x2: os 7 rostos e o sorteio
+      // cursor na grade 5x2: os 8 rostos e o sorteio
       var n = Q.length + 1, c = esc.ale ? Q.length : esc.sel, cols = GRADE.cols;
       if (k === 'ArrowLeft') c = (c + n - 1) % n; else if (k === 'ArrowRight') c = (c + 1) % n;
       else if (k === 'ArrowUp' || k === 'ArrowDown') c = (c + cols) % (cols * 2) < n ? (c + cols) % (cols * 2) : c;
@@ -185,7 +190,7 @@
     if (estado === 'mapa') {
       var nm = Q.length + 1;
       if (k === 'ArrowLeft') esc.mapa = (esc.mapa + nm - 1) % nm; else if (k === 'ArrowRight') esc.mapa = (esc.mapa + 1) % nm;
-      else if (k === 'ArrowUp' || k === 'ArrowDown') esc.mapa = (esc.mapa + 4) % 8 < nm ? (esc.mapa + 4) % 8 : esc.mapa;
+      else if (k === 'ArrowUp' || k === 'ArrowDown') esc.mapa = (esc.mapa + 5) % 10 < nm ? (esc.mapa + 5) % 10 : esc.mapa;
       else if (k === 'Escape' || k === 'Backspace' || k === 'x') vai('escolha'); else if (ok) comecaLuta();
       return true;
     }
@@ -275,7 +280,7 @@
   }
   function novoRound() {
     var j = luta.j, c = luta.c;
-    [j, c].forEach(function (f) { f.hp = f.hpVis = 100; f.mov = null; f.golpeado = 0; f.ko = false; f.cai = 0; f.bloq = false; f.bloqT = 0; f.alc = 9999; });
+    [j, c].forEach(function (f) { f.hp = f.hpVis = 100; f.mov = null; f.golpeado = 0; f.ko = false; f.cai = 0; f.bloq = false; f.bloqT = 0; f.alc = 9999; f.confuso = 0; f.tonto = 0; });
     j.x = 120; j.dir = 1; c.x = 264; c.dir = -1;
     luta.tempo = 99; luta.fase = 'intro'; luta.fT = 0; luta.fx = []; luta.pt = []; luta.clarao = 0; luta.fin = null; luta.ia = { t: 0.6, bloq: 0, anda: 0 };
     entJ = novaEntrada(); entC = novaEntrada();
@@ -306,6 +311,9 @@
       som(forte ? 'pesado' : f.mov === 'chute' ? 'chute' : 'soco');
       faiscas(x, y, forte ? 22 : 12, ['#fff4dc', '#ffd23f', '#ff8f2e', '#ffffff'], forte ? 1.3 : 1, f.dir); poeiraChao(o.x, forte ? 6 : 3, f.dir);
       if (forte) { luta.clarao = Math.max(luta.clarao, 0.25); luta.treme = 0.26; luta.para = 0.1; }
+      if (f.mov === 'prontuario') { o.confuso = 2.2; luta.fx.push({ tipo: 'txt', txt: 'LETRA ILEGÍVEL', x: o.x, y: CHAO - 140, k: 0, cor: '#c9a8f0' }); }
+      if (f.mov === 'injecao') o.tonto = 1.0;
+      if (f.mov === 'pressao') o.golpeado = 1.2;
       if (f === luta.j) { luta.combo = luta.comboT > 0 ? luta.combo + 1 : 1; luta.comboT = 0.9; if (luta.combo > 1) luta.fx.push({ tipo: 'txt', txt: luta.combo + ' HITS', x: 70, y: 52, k: 0, cor: '#ffd23f', fixo: true }); }
     }
     limites(o);
@@ -326,10 +334,10 @@
       var p = PROJ[m], d0 = (o.x - f.x0) * f.dir;
       if (tt >= p[0] && tt <= p[1] && d0 > 0 && p[2](tt) >= d0 - 14) { f.alc = d0 + 4; acerta(f, o, p[3], false, o.x - f.dir * 8, CHAO - 80); }
     } else if (im) {
-      if (antes < im[0] && tt >= im[0] && dist <= im[1] + 22 + (ALCANCE[m] || 0) && dist > -12) acerta(f, o, DANO[m] || 8, false, f.x + f.dir * Math.min(dist, im[1]), CHAO + im[2]);
+      if (antes < im[0] && tt >= im[0] && dist <= im[1] + 22 + (ALCANCE[m] || 0) && dist > -12) acerta(f, o, DANO[m] || 8, false, f.x + f.dir * Math.min(dist, im[1]), CHAO + im[2], m === 'injecao');
     } else if (TRUQUE[m]) {
       var r = TRUQUE[m];
-      if (antes < r[0] && tt >= r[0] && dist >= r[1] && dist <= r[2]) acerta(f, o, r[3], r[4], o.x, CHAO - 80, m === 'moldura');
+      if (antes < r[0] && tt >= r[0] && dist >= r[1] && dist <= r[2]) acerta(f, o, r[3], r[4], o.x, CHAO - 80, m === 'moldura' || m === 'pressao');
     }
   }
 
@@ -337,7 +345,9 @@
     f.anda = 0; f.bloq = false;
     if (f.ko || f.golpeado > 0 || f.mov) return;
     if (o.x !== f.x) f.dir = o.x > f.x ? 1 : -1;
-    var frente = f.dir > 0 ? ent.dir : ent.esq;
+    // com a letra do prontuário na cabeça, esquerda e direita ficam trocadas
+    var vaiDir = f.confuso > 0 ? ent.esq : ent.dir, vaiEsq = f.confuso > 0 ? ent.dir : ent.esq;
+    var frente = f.dir > 0 ? vaiDir : vaiEsq;
     if (ent.acao) {
       var a = ent.acao, ks = golpesDe(f.q); ent.acao = null;
       if (a === 'soco') { comeca(f, ks[0]); return; }
@@ -346,13 +356,15 @@
       if (a === 'final' && f.med >= 100 && !o.ko) { iniciaFinal(f, o); return; }
     }
     if (ent.defesa) { f.bloq = true; return; }
-    var v = ent.dir ? 1 : ent.esq ? -1 : 0;
+    var v = vaiDir ? 1 : vaiEsq ? -1 : 0;
     if (v) { f.x += v * (v === f.dir ? 62 : 46) * dt; f.anda = v; limites(f); f.passo = (f.passo || 0) + dt; if (f.passo > 0.3) { f.passo = 0; poeiraChao(f.x - v * 8, 1, -v); } }
   }
 
   function avanca(f, o, dt) {
     if (f.golpeado > 0) f.golpeado -= dt;
     if (f.bloqT > 0) f.bloqT -= dt;
+    if (f.confuso > 0) f.confuso -= dt;
+    if (f.tonto > 0) { f.tonto -= dt; if (f.golpeado < f.tonto) f.golpeado = f.tonto; }
     if (!f.mov) return;
     var antes = f.tt, m = f.mov; f.tt += dt;
     var d = A.desloc(m, Math.min(f.tt, A.MOV[f.q][m]));
@@ -487,6 +499,9 @@
     if (f.bloqT > 0) A.escudo(g, Xc + 30, CHAO - 80, Math.min(1, f.bloqT * 3));
     A.esp(false);
     g.restore();
+    var topo = CHAO - (TOPO_CABECA[f.q] || 115) - 8;
+    if (f.tonto > 0 && !f.ko) A.estrelas(g, f.x, topo, T);
+    if (f.confuso > 0 && !f.ko) for (var qi = 0; qi < 3; qi++) texto('?', f.x - 10 + qi * 10, topo - 4 + Math.round(Math.sin(T * 8 + qi * 2) * 3), 9, qi % 2 ? '#c9a8f0' : '#fff4dc');
   }
   // ---------- HUD: barras inclinadas em pixel, retrato, placa de nome, emblema do tempo e barra de especial
   // linha a linha, cada uma deslocada 1 px: dá a inclinação sem serrilhado
@@ -505,7 +520,7 @@
   };
   var RAMPA_ESP = ['#c8fff0', '#6af0d8', '#3ddcc8', '#22b4a8', '#16807a'];
   var RAMPA_CHEIA = ['#fff8d0', '#ffe070', '#ffb03a', '#ff7a2f', '#d4501a'];
-  var TOPO_CABECA = { kaue: 124, veio: 104, yuri: 120, sirlei: 98, mona: 110, ricari: 97, fran: 99 };
+  var TOPO_CABECA = { kaue: 124, veio: 104, yuri: 120, sirlei: 98, mona: 110, ricari: 97, fran: 99, enf: 112 };
   function retrato(f, x, y, inv) {
     g.fillStyle = '#1a0a10'; g.fillRect(x - 1, y - 1, 30, 30);
     g.fillStyle = '#c89a3a'; g.fillRect(x, y, 28, 28); g.fillStyle = '#f0d080'; g.fillRect(x, y, 28, 1); g.fillRect(x, y, 1, 28);
@@ -672,9 +687,9 @@
     if ((T * 2 | 0) % 2 === 0) texto(TOQUE ? 'TOQUE PARA JOGAR' : 'APERTE ENTER PARA JOGAR', 192, 204, 11, '#fff4dc');
   }
   // ---------- escolha de lutador: grade de quadrados com o rosto de cada um, o escolhido grande ao lado
-  var COR_Q = { kaue: '#e06e17', veio: '#3a948a', yuri: '#3ddc84', sirlei: '#e0457b', mona: '#c0306a', ricari: '#ff8fb8', fran: '#8c4ead' };
+  var COR_Q = { kaue: '#e06e17', veio: '#3a948a', yuri: '#3ddc84', sirlei: '#e0457b', mona: '#c0306a', ricari: '#ff8fb8', fran: '#8c4ead', enf: '#38a197' };
   var AJ_ROSTO = { ricari: [6, -3], fran: [5, -4], sirlei: [6, 2], veio: [4, 0], yuri: [3, 0] };
-  var GRADE = { x: 107, y: 36, lado: 40, vao: 4, cols: 4 };
+  var GRADE = { x: 93, y: 37, lado: 37, vao: 3, cols: 5 };
   function quadroGrade(k) { return { x: GRADE.x + (k % GRADE.cols) * (GRADE.lado + GRADE.vao), y: GRADE.y + (k / GRADE.cols | 0) * (GRADE.lado + GRADE.vao) }; }
   function rosto(q, x, y, lado, apagado) {
     var r = g.createLinearGradient(0, y, 0, y + lado); r.addColorStop(0, COR_Q[q]); r.addColorStop(1, '#1a0a10');
@@ -718,7 +733,7 @@
       if (k < Q.length) rosto(Q[k], p.x, p.y, L, !on);
       else { var r2 = g.createLinearGradient(0, p.y, 0, p.y + L); r2.addColorStop(0, '#4a2440'); r2.addColorStop(1, '#1a0a10'); g.fillStyle = r2; g.fillRect(p.x, p.y, L, L); texto('?', p.x + L / 2, p.y + L / 2 - 2, 22, on ? '#ffd23f' : '#c8b8a0'); }
       g.fillStyle = 'rgba(20,8,14,0.75)'; g.fillRect(p.x, p.y + L - 9, L, 9);
-      texto(k < Q.length ? NOME[Q[k]].toUpperCase() : 'SORTEIO', p.x + L / 2, p.y + L - 4, 7, on ? '#ffd23f' : '#e8dcc4');
+      texto(k < Q.length ? (Q[k] === 'enf' ? 'PLANTÃO' : NOME[Q[k]].toUpperCase()) : 'SORTEIO', p.x + L / 2, p.y + L - 4, 7, on ? '#ffd23f' : '#e8dcc4');
       if (k === esc.p1 && cpu) { g.fillStyle = '#e0402f'; g.fillRect(p.x, p.y, 13, 7); texto('P1', p.x + 6, p.y + 4, 6, '#fff4dc'); g.fillStyle = 'rgba(20,8,14,0.45)'; g.fillRect(p.x, p.y, L, L); }
       if (on) {
         var cc = cpu ? '#4fd1e8' : '#e0402f', pis = (T * 6 | 0) % 2 ? cc : '#fff4dc';
@@ -748,7 +763,7 @@
     if (!(cpu && !ale && esc.sel === esc.p1)) botao('ESCOLHER', 280, 196, 100, 18, confirma, true);
   }
   // ---------- escolha do mapa
-  var NOME_MAPA = { kaue: 'Loja de bebidas', veio: 'Ateliê do Véio', yuri: 'Laboratório do Yuri', sirlei: 'Quintal da Sirlei', mona: 'Biblioteca do Mona', ricari: 'Salão da Ricari', fran: 'Show da Fran' };
+  var NOME_MAPA = { kaue: 'Loja de bebidas', veio: 'Ateliê do Véio', yuri: 'Laboratório do Yuri', sirlei: 'Quintal da Sirlei', mona: 'Biblioteca do Mona', ricari: 'Salão da Ricari', fran: 'Show da Fran', enf: 'Enfermaria do Mona' };
   function desenhaMapa() {
     fliperama('ESCOLHA O MAPA', '#ffd23f');
     var m = esc.mapa, ale = m === Q.length, px = 96, py = 28, pw = 192, ph = 108;
@@ -761,7 +776,7 @@
     A.lutador(g, Q[esc.p1], 46, 136, false, { t: T, parado: true }); A.lutador(g, Q[esc.cpu], 338, 136, true, { t: T + 1, parado: true });
     texto('P1', 46, 142, 8, '#ff6a50'); texto('CPU', 338, 142, 8, '#4fd1e8');
     for (var k = 0; k < Q.length + 1; k++) (function (k) {
-      var tw = 44, th = 25, tx = 192 - (4 * tw + 3 * 6) / 2 + (k % 4) * (tw + 6), ty = 146 + (k / 4 | 0) * (th + 4), on = k === m;
+      var tw = 44, th = 25, tx = 192 - (5 * tw + 4 * 5) / 2 + (k % 5) * (tw + 5), ty = 146 + (k / 5 | 0) * (th + 4), on = k === m;
       g.fillStyle = on ? ((T * 6 | 0) % 2 ? '#ffd23f' : '#fff4dc') : '#1a0a10'; g.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
       if (k < Q.length) { g.drawImage(fundo(Q[k]), tx, ty, tw, th); if (!on) { g.fillStyle = 'rgba(20,8,14,0.4)'; g.fillRect(tx, ty, tw, th); } }
       else { g.fillStyle = '#4a2440'; g.fillRect(tx, ty, tw, th); texto('?', tx + tw / 2, ty + th / 2, 14, on ? '#ffd23f' : '#c8b8a0'); }
