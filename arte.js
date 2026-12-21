@@ -1030,7 +1030,7 @@ function pisoPersp(S, y0, R1, R2, passo, xadrez) {
   }
   S.rect(0, y0, W, 1, '#0c0608');
 }
-function fim(S, extra) { var dt = DET[CEN]; if (dt) { rodape(S, dt.piso); dt.s(S); } var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g2 = cv.getContext('2d'); S.poe(g2, 0, 0, false, 0, true); if (extra) extra(g2); if (dt && dt.g) dt.g(g2); return cv; }
+function fim(S, extra) { var dt = DET[CEN]; if (dt) { dt.s(S); rodape(S, dt.piso); } var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g2 = cv.getContext('2d'); S.poe(g2, 0, 0, false, 0, true); if (extra) extra(g2); if (dt && dt.g) dt.g(g2); return cv; }
 function texto(g, txt, x, y, tam, cor, sombraCor, al) { if (ESP) { g.save(); g.translate(x * 2, 0); g.scale(-1, 1); ESP = false; texto0(g, txt, x, y, tam, cor, sombraCor, al); ESP = true; g.restore(); return; } texto0(g, txt, x, y, tam, cor, sombraCor, al); }
 function texto0(g, txt, x, y, tam, cor, sombraCor, al) { g.font = 'bold ' + tam + 'px "Pixelify Sans", Barlow, sans-serif'; g.textAlign = al || 'center'; g.textBaseline = 'middle'; if (sombraCor) { g.fillStyle = sombraCor; g.fillText(txt, x + 1, y + 1); } g.fillStyle = cor; g.fillText(txt, x, y); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
 function neon(g, pts, cor) { g.save(); g.lineJoin = 'round'; g.strokeStyle = cor; g.globalAlpha = 0.3; g.lineWidth = 5; g.beginPath(); pts.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1.6; g.strokeStyle = '#fff4fa'; g.stroke(); g.restore(); }
@@ -1516,7 +1516,12 @@ var DET = {
     atras(S, CEU, function (T) {
       var LON = rampa(['#4a7a8a', '#5e8e9a', '#76a2aa', '#90b6ba']);
       [[104, 82, 14], [124, 78, 16], [146, 84, 12], [330, 80, 16], [356, 76, 18], [380, 82, 14]].forEach(function (a) { T.ell(a[0], a[1], a[2], a[2] * 0.7, LON, 0.1); });
-      T.caixa(186, 62, 96, 30, rampa(['#a8907a', '#c4ac92', '#dcc8ae', '#ece0c8']), 0.1);
+      // chão do vizinho: cerca-viva e gramado ao longe, até a base da cerca (aparece entre as tábuas)
+      for (var gy = 96; gy < 152; gy++) for (var gx = 0; gx < W; gx++) T.pinta(gx, gy, gy < 112 ? rampa(['#2a5a3a', '#3a6e48', '#4e8456']) : rampa(['#4e7a4a', '#5e8a54', '#729a60']), gy < 112 ? Math.sin(gx * 0.5) * 0.4 + (H2(gx, gy) - 0.5) * 0.8 : 0.2 - (gy - 112) / 60 + (H2(gx >> 1, gy) - 0.5) * 0.4);
+      T.caixa(186, 62, 96, 90, rampa(['#a8907a', '#c4ac92', '#dcc8ae', '#ece0c8']), 0.1);
+      T.caixa(226, 100, 16, 52, rampa(['#4a2a1a', '#6a3e26', '#8a5434']), 0.1); T.set(238, 126, '#e0b23a');
+      [[198, 104], [262, 104]].forEach(function (j) { T.caixa(j[0], j[1], 14, 12, rampa(['#3a5a7a', '#5a7a9a', '#8aaac4']), 0.3); T.rect(j[0] + 6, j[1], 2, 12, '#ece0c8'); T.rect(j[0], j[1] + 5, 14, 2, '#ece0c8'); });
+      T.rect(186, 148, 96, 4, '#7a6a58');
       T.poly([[178, 64], [204, 44], [266, 44], [290, 64]], rampa(['#6a2a20', '#8a3a2a', '#a84a34', '#c05e42']), 0.2);
       for (var r = 0; r < 4; r++) T.line(186 + r * 4, 60 - r * 4, 282 - r * 4, 60 - r * 4, '#5a2218');
       T.caixa(252, 36, 8, 12, rampa(['#6a3a2a', '#8a4a34', '#a85e42']), 0.2);
