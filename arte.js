@@ -228,8 +228,9 @@ function veio(S, p) {
   if (mol) { S.cap(-9 + x, -70 + y, -8 + x, -86 + y, 5, 4.4, CA, -0.3); S.cap(-8 + x, -86 + y, -2 + x, -100 + y, 4, 3.4, VP, -0.2); quadro(S, -16 + x, -134 + y, 32, 34); S.ell(-2 + x, -101 + y, 3, 2.6, VP); }
   // braço da frente e o pincel
   var bo = p.borrao || 0, ex = lerp(16, 24, k) + x + bo * 6, ey = lerp(-57, -68, k) + y + bo * 4, hx2 = lerp(22, 36, k) + x + bo * 8, hy2 = lerp(-63, -72, k) + y + bo * 22, a = lerp(-1.2, -0.1, k) + bo * 2.3;
+  // defesa: antebraço em pé na frente do peito, pincel apontado para a frente, longe do rosto
+  if (p.defesa) { ex = 24 + x; ey = -64 + y; hx2 = 24 + x; hy2 = -84 + y; a = -0.45; }
   S.cap(10 + x, -70 + y, ex, ey, 5.4, 4.6, CA); S.cap(ex, ey, ex, ey, 5, 5, CA, 0.3); S.cap(ex, ey, hx2, hy2, 4, 3.4, VP);
-  if (p.defesa) { ex = 20 + x; ey = -68 + y; hx2 = 16 + x; hy2 = -88 + y; a = -1.5; }
   var cs = Math.cos(a), sn = Math.sin(a);
   for (var s = -3; s < 15; s++) S.set(hx2 + cs * s, hy2 + sn * s, s < 12 ? (s % 4 ? '#c84b3a' : '#e06a58') : '#c9ccd1');
   for (var s2 = 15; s2 < 19; s2++) { S.set(hx2 + cs * s2, hy2 + sn * s2, s2 > 16 ? '#3d7bd8' : '#3a2a20'); S.set(hx2 + cs * s2 + 1, hy2 + sn * s2, s2 > 16 ? '#6ea0ec' : '#3a2a20'); }
