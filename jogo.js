@@ -34,20 +34,21 @@
     FILA = []; vg.setTransform(1, 0, 0, 1, 0, 0); vg.globalAlpha = 1;
   }
 
-  var Q = ['kaue', 'veio', 'yuri', 'sirlei', 'mona', 'enf', 'ricari', 'fran'];
-  var NOME = { kaue: 'Kaue', veio: 'Véio', yuri: 'Yuri', sirlei: 'Sirlei', mona: 'Mona', ricari: 'Ricari', fran: 'Fran', enf: 'Mona Plantão' };
+  var Q = ['kaue', 'ota', 'veio', 'yuri', 'sirlei', 'mona', 'enf', 'ricari', 'fran'];
+  var NOME = { kaue: 'Kaue', veio: 'Véio', yuri: 'Yuri', sirlei: 'Sirlei', mona: 'Mona', ricari: 'Ricari', fran: 'Fran', enf: 'Mona Plantão', ota: 'Kaue Otaku' };
   var NOME_GOLPE = {
     lata: 'Lata voadora', gole: 'Gole e investida', gancho: 'Gancho', respingo: 'Respingo', moldura: 'Moldura', borrao: 'Borrão',
     binario: 'Código binário', ctrlz: 'Ctrl+Z', monitor: 'Monitor voador', pinscher: 'Pinscher', pitbull: 'Pitbull', buldogue: 'Buldogue',
     suspiro: 'Suspiro', rebolada: 'Rebolada', romance: 'Romance', esmalte: 'Esmalte', alicate: 'Alicate', critica: 'Crítica',
-    tatuagem: 'Tatuagem', violada: 'Violada', mosh: 'Mosh', prontuario: 'Letra de plantão', injecao: 'Só uma picadinha', pressao: 'Medir a pressão'
+    tatuagem: 'Tatuagem', violada: 'Violada', mosh: 'Mosh', prontuario: 'Letra de plantão', injecao: 'Só uma picadinha', pressao: 'Medir a pressão', pedra: 'Bola de pedra', grito: 'Grito de anime', choro: 'Choro de emoção'
   };
   var BIO = {
     kaue: 'Joga no PC, vive na academia e não larga o energético.', veio: 'Pintor. Transforma qualquer briga num quadro.',
     yuri: 'Programador. Resolve tudo com código, ou com o monitor.', sirlei: 'Não sai de casa sem os três cachorros.',
     mona: 'Maratona dorama e lê romance picante sem vergonha nenhuma.', ricari: 'Baixinha porém nervosa. Nail designer de mão cheia.',
     fran: 'Tatuadora. Não larga o violão nem no meio da briga.',
-    enf: 'Técnico de enfermagem. Doze horas de plantão, café frio e paciência infinita, até acabar.'
+    enf: 'Técnico de enfermagem. Doze horas de plantão, café frio e paciência infinita, até acabar.',
+    ota: 'Maratona anime no fim de semana e passa o resto da semana costurando cosplay.'
   };
   var DESC = {
     soco: 'Soco rápido de curta distância.', chute: 'Chute de média distância, alcança mais que o soco.', defesa: 'Segure para bloquear: o golpe tira bem menos vida.',
@@ -60,22 +61,25 @@
     esmalte: 'Arremessa um vidro de esmalte.', alicate: 'Belisca com o alicate de cutícula.', critica: 'Critica a unha do adversário: dano psicológico, passa pela defesa.',
     tatuagem: 'Faz uma tatuagem engraçada no adversário.', violada: 'Gira o violão e acerta em cheio.', mosh: 'Pula no adversário como num show de rock.',
     prancheta: 'Pancada com a prancheta do plantão.', prontuario: 'Rabisca uma anotação que só ele entende e atira. Quem tenta ler fica com os comandos trocados.',
-    injecao: 'Avança com uma seringa gigante. O adversário fica tonto.', pressao: 'Prende a braçadeira no braço do adversário e bombeia. Passa pela defesa.'
+    injecao: 'Avança com uma seringa gigante. O adversário fica tonto.', pressao: 'Prende a braçadeira no braço do adversário e bombeia. Passa pela defesa.',
+    pedra: 'Arremessa a bola de pedra presa na corrente. Ela vai longe e volta.', grito: 'Grita o nome do golpe tão alto que o grito empurra o adversário longe.',
+    choro: 'Lembra do final do anime e chora. O chão molhado derruba o adversário. Passa pela defesa.'
   };
-  var DESC_SOCO = { sirlei: 'Empurrão com bronca incluída.', yuri: 'Soco de quem passou a noite programando.', kaue: 'Soco de quem treina todo dia na academia.', mona: 'Soco entre um capítulo e outro.' };
+  var DESC_SOCO = { sirlei: 'Empurrão com bronca incluída.', yuri: 'Soco de quem passou a noite programando.', kaue: 'Soco de quem treina todo dia na academia.', mona: 'Soco entre um capítulo e outro.', ota: 'Soco com a corrente enrolada no punho.' };
   var DESC_FIM = {
     kaue: 'Toma 5 energéticos seguidos e sai dando murro.', veio: 'Pinta o adversário num quadro, pincelada por pincelada, e assina.',
     yuri: 'Formata o adversário, que vira bebê por alguns segundos e apanha.', sirlei: 'Tricota um casulo de lã em volta do adversário.',
     mona: 'Três poses do livro e uma chave de coxa no fim.', ricari: 'Manda a Isa, que chora e chama as avós Sirlei e Conceição.',
     fran: 'Chama a Camila, que obriga o adversário a posar para fotos. Distraído, leva um socão.',
-    enf: 'Deita o adversário na maca e sai empurrando até bater na parede. Ele volta engessado.'
+    enf: 'Deita o adversário na maca e sai empurrando até bater na parede. Ele volta engessado.',
+    ota: 'Vira abertura de anime: sequência com o mangual e "continua no próximo episódio".'
   };
   var NOME_BASICO = { prancheta: 'Prancheta', soco: 'Soco', pincelada: 'Pincelada', lixa: 'Lixa', violao: 'Violão', chute: 'Chute', defesa: 'Defesa' };
   var COMANDO = ['Soco', 'Chute', 'Segure Defesa', 'Especial', 'Frente + Especial', 'Baixo + Especial', 'Final (barra cheia)'];
   var COMANDO_PC = ['Z', 'X', 'Segure C', 'V', 'Seta para frente + V', 'Seta para baixo + V', 'B (barra cheia)'];
   var FIM = {
     kaue: [A.finalKaue, A.FIM_K], veio: [A.finalVeio, A.FIM_V], yuri: [A.finalYuri, A.FIM_Y], sirlei: [A.finalSirlei, A.FIM_S],
-    mona: [A.finalMona, A.FIM_M], ricari: [A.finalRicari, A.FIM_R], fran: [A.finalFran, A.FIM_F], enf: [A.finalEnf, A.FIM_E]
+    mona: [A.finalMona, A.FIM_M], ricari: [A.finalRicari, A.FIM_R], fran: [A.finalFran, A.FIM_F], enf: [A.finalEnf, A.FIM_E], ota: [A.finalOta, A.FIM_O]
   };
   // projéteis: [início, fim, distância percorrida em função do tempo, dano]
   var PROJ = {
@@ -88,6 +92,7 @@
     pinscher: [0.15, 1.1, function (tt) { return -24 + (tt - 0.15) * 260; }, 8],
     pitbull: [0.15, 1.3, function (tt) { return 38 + (tt - 0.15) * 170; }, 12],
     buldogue: [0.15, 1.6, function (tt) { return 22 + (tt - 0.15) * 90; }, 10],
+    pedra: [0.2, 0.75, function (tt) { return 64 + (tt - 0.2) / 0.55 * 150; }, 12],
     prontuario: [0.45, 1.3, function (tt) { return 34 + (tt - 0.45) * 190; }, 7]
   };
   // golpes de contato (o momento e o alcance vêm da tabela IMP da arte)
@@ -95,7 +100,7 @@
   var ALCANCE = { romance: 46, gancho: 10 };
   var DANO = { soco: 6, pincelada: 6, lixa: 6, violao: 7, chute: 8, gancho: 13, gole: 12, borrao: 11, rebolada: 11, romance: 15, alicate: 10, violada: 12, mosh: 12, prancheta: 7, injecao: 12 };
   // golpes especiais sem contato direto: [momento, distância mínima, distância máxima, dano, passa pela defesa]
-  var TRUQUE = { moldura: [0.7, 50, 135, 12, false], critica: [1.5, 0, 999, 11, true], tatuagem: [1.5, 0, 135, 12, false], pressao: [0.55, 0, 66, 12, true] };
+  var TRUQUE = { moldura: [0.7, 50, 135, 12, false], critica: [1.5, 0, 999, 11, true], tatuagem: [1.5, 0, 135, 12, false], pressao: [0.55, 0, 66, 12, true], grito: [0.6, 0, 170, 10, false], choro: [1.0, 0, 130, 11, true] };
   var DIF = [
     { nome: 'FÁCIL', pensa: 0.5, bloq: 0.12, agre: 0.35, mult: 0.7 },
     { nome: 'NORMAL', pensa: 0.3, bloq: 0.35, agre: 0.55, mult: 1 },
@@ -171,7 +176,7 @@
     var ok = k === 'Enter' || k === ' ' || k === 'z';
     if (estado === 'titulo') { if (ok) vai('escolha'); return true; }
     if (estado === 'escolha') {
-      // cursor na grade 5x2: os 8 rostos e o sorteio
+      // cursor na grade 5x2: os 9 rostos e o sorteio
       var n = Q.length + 1, c = esc.ale ? Q.length : esc.sel, cols = GRADE.cols;
       if (k === 'ArrowLeft') c = (c + n - 1) % n; else if (k === 'ArrowRight') c = (c + 1) % n;
       else if (k === 'ArrowUp' || k === 'ArrowDown') c = (c + cols) % (cols * 2) < n ? (c + cols) % (cols * 2) : c;
@@ -314,6 +319,8 @@
       if (f.mov === 'prontuario') { o.confuso = 2.2; luta.fx.push({ tipo: 'txt', txt: 'LETRA ILEGÍVEL', x: o.x, y: CHAO - 140, k: 0, cor: '#c9a8f0' }); }
       if (f.mov === 'injecao') o.tonto = 1.0;
       if (f.mov === 'pressao') o.golpeado = 1.2;
+      if (f.mov === 'grito') { o.x += f.dir * 36; luta.fx.push({ tipo: 'txt', txt: 'QUE VERGONHA', x: o.x, y: CHAO - 140, k: 0, cor: '#ffd23f' }); }
+      if (f.mov === 'choro') { o.golpeado = 1.1; luta.fx.push({ tipo: 'txt', txt: 'ESCORREGOU!', x: o.x, y: CHAO - 140, k: 0, cor: '#8ad0f4' }); }
       if (f === luta.j) { luta.combo = luta.comboT > 0 ? luta.combo + 1 : 1; luta.comboT = 0.9; if (luta.combo > 1) luta.fx.push({ tipo: 'txt', txt: luta.combo + ' HITS', x: 70, y: 52, k: 0, cor: '#ffd23f', fixo: true }); }
     }
     limites(o);
@@ -337,7 +344,7 @@
       if (antes < im[0] && tt >= im[0] && dist <= im[1] + 22 + (ALCANCE[m] || 0) && dist > -12) acerta(f, o, DANO[m] || 8, false, f.x + f.dir * Math.min(dist, im[1]), CHAO + im[2], m === 'injecao');
     } else if (TRUQUE[m]) {
       var r = TRUQUE[m];
-      if (antes < r[0] && tt >= r[0] && dist >= r[1] && dist <= r[2]) acerta(f, o, r[3], r[4], o.x, CHAO - 80, m === 'moldura' || m === 'pressao');
+      if (antes < r[0] && tt >= r[0] && dist >= r[1] && dist <= r[2]) acerta(f, o, r[3], r[4], o.x, CHAO - 80, m === 'moldura' || m === 'pressao' || m === 'choro');
     }
   }
 
@@ -520,7 +527,7 @@
   };
   var RAMPA_ESP = ['#c8fff0', '#6af0d8', '#3ddcc8', '#22b4a8', '#16807a'];
   var RAMPA_CHEIA = ['#fff8d0', '#ffe070', '#ffb03a', '#ff7a2f', '#d4501a'];
-  var TOPO_CABECA = { kaue: 124, veio: 104, yuri: 120, sirlei: 98, mona: 110, ricari: 97, fran: 99, enf: 112 };
+  var TOPO_CABECA = { kaue: 124, veio: 104, yuri: 120, sirlei: 98, mona: 110, ricari: 97, fran: 99, enf: 112, ota: 124 };
   function retrato(f, x, y, inv) {
     g.fillStyle = '#1a0a10'; g.fillRect(x - 1, y - 1, 30, 30);
     g.fillStyle = '#c89a3a'; g.fillRect(x, y, 28, 28); g.fillStyle = '#f0d080'; g.fillRect(x, y, 28, 1); g.fillRect(x, y, 1, 28);
@@ -687,7 +694,7 @@
     if ((T * 2 | 0) % 2 === 0) texto(TOQUE ? 'TOQUE PARA JOGAR' : 'APERTE ENTER PARA JOGAR', 192, 204, 11, '#fff4dc');
   }
   // ---------- escolha de lutador: grade de quadrados com o rosto de cada um, o escolhido grande ao lado
-  var COR_Q = { kaue: '#e06e17', veio: '#3a948a', yuri: '#3ddc84', sirlei: '#e0457b', mona: '#c0306a', ricari: '#ff8fb8', fran: '#8c4ead', enf: '#38a197' };
+  var COR_Q = { kaue: '#e06e17', veio: '#3a948a', yuri: '#3ddc84', sirlei: '#e0457b', mona: '#c0306a', ricari: '#ff8fb8', fran: '#8c4ead', enf: '#38a197', ota: '#c8a050' };
   var AJ_ROSTO = { ricari: [6, -3], fran: [5, -4], sirlei: [6, 2], veio: [4, 0], yuri: [3, 0] };
   var GRADE = { x: 93, y: 37, lado: 37, vao: 3, cols: 5 };
   function quadroGrade(k) { return { x: GRADE.x + (k % GRADE.cols) * (GRADE.lado + GRADE.vao), y: GRADE.y + (k / GRADE.cols | 0) * (GRADE.lado + GRADE.vao) }; }
@@ -733,7 +740,7 @@
       if (k < Q.length) rosto(Q[k], p.x, p.y, L, !on);
       else { var r2 = g.createLinearGradient(0, p.y, 0, p.y + L); r2.addColorStop(0, '#4a2440'); r2.addColorStop(1, '#1a0a10'); g.fillStyle = r2; g.fillRect(p.x, p.y, L, L); texto('?', p.x + L / 2, p.y + L / 2 - 2, 22, on ? '#ffd23f' : '#c8b8a0'); }
       g.fillStyle = 'rgba(20,8,14,0.75)'; g.fillRect(p.x, p.y + L - 9, L, 9);
-      texto(k < Q.length ? (Q[k] === 'enf' ? 'PLANTÃO' : NOME[Q[k]].toUpperCase()) : 'SORTEIO', p.x + L / 2, p.y + L - 4, 7, on ? '#ffd23f' : '#e8dcc4');
+      texto(k < Q.length ? (Q[k] === 'enf' ? 'PLANTÃO' : Q[k] === 'ota' ? 'OTAKU' : NOME[Q[k]].toUpperCase()) : 'SORTEIO', p.x + L / 2, p.y + L - 4, 7, on ? '#ffd23f' : '#e8dcc4');
       if (k === esc.p1 && cpu) { g.fillStyle = '#e0402f'; g.fillRect(p.x, p.y, 13, 7); texto('P1', p.x + 6, p.y + 4, 6, '#fff4dc'); g.fillStyle = 'rgba(20,8,14,0.45)'; g.fillRect(p.x, p.y, L, L); }
       if (on) {
         var cc = cpu ? '#4fd1e8' : '#e0402f', pis = (T * 6 | 0) % 2 ? cc : '#fff4dc';
@@ -763,7 +770,7 @@
     if (!(cpu && !ale && esc.sel === esc.p1)) botao('ESCOLHER', 280, 196, 100, 18, confirma, true);
   }
   // ---------- escolha do mapa
-  var NOME_MAPA = { kaue: 'Loja de bebidas', veio: 'Ateliê do Véio', yuri: 'Laboratório do Yuri', sirlei: 'Quintal da Sirlei', mona: 'Biblioteca do Mona', ricari: 'Salão da Ricari', fran: 'Show da Fran', enf: 'Enfermaria do Mona' };
+  var NOME_MAPA = { kaue: 'Loja de bebidas', veio: 'Ateliê do Véio', yuri: 'Laboratório do Yuri', sirlei: 'Quintal da Sirlei', mona: 'Biblioteca do Mona', ricari: 'Salão da Ricari', fran: 'Show da Fran', enf: 'Enfermaria do Mona', ota: 'Convenção de Anime' };
   function desenhaMapa() {
     fliperama('ESCOLHA O MAPA', '#ffd23f');
     var m = esc.mapa, ale = m === Q.length, px = 96, py = 28, pw = 192, ph = 108;

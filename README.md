@@ -1,6 +1,6 @@
 # Briga de Família
 
-Jogo de luta em pixel art para celular deitado. Um jogador contra a máquina, com oito lutadores da família: Kaue, Véio, Yuri, Sirlei, Mona, Mona Plantão (o Mona como técnico de enfermagem), Ricari e Fran.
+Jogo de luta em pixel art para celular deitado. Um jogador contra a máquina, com nove lutadores da família: Kaue, Kaue Otaku (de cosplay de monge guerreiro de anime), Véio, Yuri, Sirlei, Mona, Mona Plantão (o Mona como técnico de enfermagem), Ricari e Fran.
 
 ## Como jogar
 

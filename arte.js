@@ -193,6 +193,77 @@ function kaue(S, p) {
   if (!gole && !dash && !s2) bracoDir(S, x, y, [-10, -89], [-5, -73], [9, -91], KP, 5.4, 4.2, KP);
 }
 
+// --- Kaue Otaku: o Kaue de cosplay de monge guerreiro de anime: casaco longo aberto, uniforme escuro, colar de contas, mangual de pedra e sandália com meia branca
+var HAO = rampa(['#4a3418', '#6e4e26', '#94703a', '#b8925a', '#d4b07a', '#ead0a0']);
+var UNI = rampa(['#0c1210', '#141c1a', '#1e2a26', '#2a3a34', '#3a4e46', '#4e665c']);
+var CONTA = rampa(['#1a0c06', '#3a1e10', '#5a3018', '#7a4628']);
+var PEDRA = rampa(['#3a3a40', '#5a5a62', '#7a7a84', '#9e9ea8', '#c4c4cc']);
+var MEIA = rampa(['#b8b8b0', '#dcdcd4', '#f4f4ee', '#ffffff']);
+function sandaliaMonge(S, x, b, tras) { pe(S, x, MEIA, '#5a3a20', b, tras); S.line(x - 2, -7, x + 3, -3, '#6e4e26'); S.line(x - 2, -6, x + 3, -2, '#4a3418'); }
+function corrente(S, x0, y0, x1, y1, cai) { var n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2.5)); for (var i = 0; i <= n; i++) S.set(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * (cai || 0), i % 2 ? '#d8dce2' : '#6a7280'); }
+function bolaPedra(S, x, y) { S.ell(x, y, 5.6, 5.6, PEDRA, 0.1); S.set(x - 2, y - 2, '#e4e4ea'); S.set(x - 1, y - 3, '#e4e4ea'); S.line(x - 1, y + 1, x + 2, y + 3, PEDRA[0]); S.set(x + 3, y - 1, PEDRA[1]); }
+function ota(S, p) {
+  var t = p.t || 0, b = p.parado ? Math.round(Math.sin(t * 5) * 0.7 + 0.2) : 0, k = p.soco || 0, hit = p.hit || 0, anda = p.anda;
+  var ch = p.chute || 0, la = p.lanca || 0, gr = p.grita, cr = p.chora;
+  var x = -hit * 4 - ch * 4, y = b + (cr ? 3 : 0), pa = anda ? Math.sin(t * 14) * 5 : 0;
+  // casaco: a aba de trás cai até o joelho, atrás das pernas
+  S.poly([[-16 + x, -94 + y], [-2 + x, -94 + y], [-1, -30], [-20 - pa * 0.3, -28]], HAO, -0.35);
+  for (var hs = 0; hs < 4; hs++) S.line(-15 + hs * 3 + x * 0.6, -86 + y, -18 + hs * 4, -32, HAO[1]);
+  // pernas: calça larga do uniforme
+  S.cap(-6, -54, -13 - pa * 0.5, -30, 9, 8, UNI, -0.45); S.cap(-13 - pa * 0.5, -30, -15 - pa, -9, 7.6, 6, UNI, -0.4); sandaliaMonge(S, -15 - pa, -0.4, true);
+  if (ch) chutePe(S, [6, -54], [14, -30], [18, -7], ch, UNI, UNI, 9, 7.6, 5.6, function (de) { if (de) peChute(S, MEIA, SOLA_PR); else sandaliaMonge(S, 0, 0, false); });
+  else { S.cap(6, -54, 14 + pa * 0.5, -30, 9.4, 8, UNI); S.cap(14 + pa * 0.5, -30, 18 + pa, -9, 7.6, 6, UNI); sandaliaMonge(S, 18 + pa, 0, false); }
+  S.line(-10, -49, -13, -33, UNI[1]); S.line(11, -48, 15, -34, UNI[3]);
+  if (gr || cr) S.cap(-10 + x, -88 + y, -8 + x, -76 + y, 5.6, 4.6, UNI, -0.4);
+  // tronco: uniforme escuro e faixa branca na cintura
+  S.ell(x * 0.3, -56, 12, 7, UNI); S.cap(x, -78 + y, x, -61 + y, 11.5, 11.5, UNI); S.caixa(-11 + x, -61 + y, 24, 5, UNI, -0.6); S.ell(1 + x, -85 + y, 16, 10.5, UNI); S.ell(6 + x, -84 + y, 7, 5, UNI, 0.25);
+  S.caixa(-11 + x, -66 + y, 24, 4, rampa(['#b8b4a8', '#dcd8cc', '#f2eee4']), 0.2); S.line(2 + x, -78 + y, 2 + x, -67 + y, UNI[0]);
+  for (var bt = 0; bt < 3; bt++) S.set(3 + x, -76 + bt * 4 + y, '#c9a94a');
+  // casaco: a frente aberta cai do ombro até o joelho
+  S.poly([[8 + x, -97 + y], [17 + x, -94 + y], [19 + x * 0.5, -34], [10 + x * 0.5, -36], [7 + x, -70 + y]], HAO, 0.1);
+  S.line(8 + x, -96 + y, 10 + x * 0.5, -36, HAO[1]); for (var hf = 0; hf < 5; hf++) S.set(13 + Math.round(x * 0.7), -86 + hf * 11 + y, HAO[1]);
+  // ombros com o casaco, pescoço e colar de contas
+  S.ell(-10 + x, -90 + y, 6.4, 5.8, HAO, -0.3); S.ell(1 + x, -95 + y, 10, 3.6, KP, -0.1); S.cap(1 + x, -96 + y, 2 + x, -103 + y, 4.8, 4.4, KP, -0.15);
+  S.poly([[-5 + x, -97 + y], [8 + x, -97 + y], [2 + x, -88 + y]], KP, 0.1);
+  S.ell(12 + x, -91 + y, 6.6, 6, HAO);
+  for (var c = 0; c <= 10; c++) S.ell(2 + (c - 5) * 2.1 + x, -97 + (25 - (c - 5) * (c - 5)) * 0.55 + y, 1.7, 1.7, CONTA, 0.2);
+  // cabeça
+  var hx = 3 + x - hit * 3, hy = -111 + y - (gr ? 2 : 0);
+  S.ell(hx, hy, 7.6, 9, KP); S.ell(hx + 1.5, hy + 5, 6.6, 4.6, KP); S.ell(hx - 4, hy, 2.3, 3.2, KP, -0.3); S.set(hx - 4, hy, KP[1]);
+  for (var i = 0; i < 10; i++) S.set(hx - 1 + (i % 5) * 2 + (i > 4 ? 1 : 0), hy + 6 + (i > 4 ? 2 : 0), KP[2]);
+  S.ell(hx - 0.5, hy - 5.5, 8.2, 5.4, KH); S.cap(hx - 7, hy - 4, hx - 6, hy + 2, 2.4, 1.8, KH, -0.2); S.ell(hx + 4, hy - 6.5, 4.4, 2.4, KH, 0.2);
+  for (var j = 0; j < 5; j++) S.set(hx - 5 + j * 3, hy - 11 + (j % 2), KH[3]);
+  S.line(hx + 1, hy - 5, hx + 1, hy - 2, KP[1]);
+  if (cr || gr) { S.line(hx + 3, hy - 1, hx + 6, hy, '#2a1a12'); } else { S.rect(hx + 3, hy - 1, 3, 2, '#f4efe6'); S.set(hx + 5, hy - 1, '#2a1a12'); S.set(hx + 5, hy, '#2a1a12'); }
+  S.rect(hx + 2, hy - 3, 5, 1, KH[0]); S.set(hx + 6, hy - 4, KH[0]);
+  S.cap(hx + 7, hy - 1, hx + 8.6, hy + 3, 1.3, 1.7, KP, 0.25); S.set(hx + 7, hy + 3, KP[1]);
+  // a lágrima de quem acabou de ver o episódio final
+  S.line(hx + 4, hy + 1, hx + 4, hy + 4 + (cr ? 6 : 0), '#8ad0f4'); if (cr) S.line(hx + 6, hy + 1, hx + 7, hy + 9, '#8ad0f4');
+  if (hit) S.rect(hx + 5, hy + 4, 3, 2, '#3a1414'); else if (gr) { S.rect(hx + 4, hy + 3, 5, 4, '#3a1414'); S.rect(hx + 5, hy + 3, 3, 1, '#f4efe6'); } else if (cr) { S.rect(hx + 4, hy + 5, 4, 2, '#5a2420'); } else S.rect(hx + 5, hy + 5, 3, 1, '#7a3b2e');
+  // braços: manga escura do uniforme, mão na corrente
+  if (p.defesa) { S.cap(12 + x, -91 + y, 24 + x, -94 + y, 6.2, 5, UNI); S.cap(24 + x, -94 + y, 19 + x, -110 + y, 5, 4.2, UNI); punho(S, 18 + x, -112 + y, KP); corrente(S, 18 + x, -108 + y, 26, -46, 0); bolaPedra(S, 26, -40); }
+  else if (gr) {
+    S.cap(12 + x, -91 + y, 24 + x, -80 + y, 6, 4.8, UNI); S.cap(24 + x, -80 + y, 20 + x, -68 + y, 4.8, 4, UNI); punho(S, 20 + x, -66 + y, KP); corrente(S, 20 + x, -63 + y, 28, -44, 0); bolaPedra(S, 28, -38);
+    S.cap(-8 + x, -76 + y, -4 + x, -64 + y, 4.8, 4, UNI, -0.2); punho(S, -3 + x, -62 + y, KP, -0.2);
+  } else if (cr) {
+    S.cap(12 + x, -91 + y, 20 + x, -94 + y, 6, 4.8, UNI); S.cap(20 + x, -94 + y, hx + 7, hy + 2, 4.8, 4, UNI); punho(S, hx + 8, hy + 1, KP); bolaPedra(S, 24, -5);
+    S.cap(-8 + x, -76 + y, hx + 2, hy + 6, 4.8, 4, UNI, -0.2); punho(S, hx + 3, hy + 5, KP, -0.2);
+  } else {
+    var fx = lerp(27, 56, Math.max(k, la)) + x, fy = lerp(-103, -95, Math.max(k, la)) + y, ex = lerp(26, 36, Math.max(k, la)) + x, ey = lerp(-78, -91, Math.max(k, la)) + y;
+    S.cap(12 + x, -91 + y, ex, ey, 6, 4.6, UNI); S.cap(ex, ey, fx, fy, 4.8, 3.8, UNI); punho(S, fx, fy, KP);
+    if (!p.semBola) { var bx = la ? fx + 8 : 30 + Math.round(Math.sin(t * 3) * 1.5), by = la ? fy + 4 : -40; corrente(S, fx, fy + 3, bx, by - 5, la ? 1 : 2); bolaPedra(S, bx, by); }
+  }
+  if (!gr && !cr) bracoDir(S, x, y, [-10, -89], [-5, -73], [9, -91], UNI, 5.8, 4.6, KP, true);
+}
+// bola de pedra voando na ponta da corrente (desenho no canvas, para os golpes)
+function bolaVoa(g, mx, my, bx, by) {
+  g.strokeStyle = '#6a7280'; g.lineWidth = 2; g.beginPath(); g.moveTo(mx, my); g.lineTo(bx, by); g.stroke();
+  g.strokeStyle = '#d8dce2'; g.lineWidth = 1; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(mx, my - 1); g.lineTo(bx, by - 1); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#1a0f14'; g.beginPath(); g.arc(Math.round(bx), Math.round(by), 7, 0, 6.29); g.fill();
+  g.fillStyle = '#7a7a84'; g.beginPath(); g.arc(Math.round(bx), Math.round(by), 6, 0, 6.29); g.fill();
+  g.fillStyle = '#c4c4cc'; g.fillRect(Math.round(bx) - 3, Math.round(by) - 3, 3, 2); g.fillStyle = '#4a4a52'; g.fillRect(Math.round(bx), Math.round(by) + 2, 3, 2);
+}
+
 // --- Véio: barriguinha, cabelo branco, quadro numa mão e pincel na outra
 function quadro(S, x, y, w, h) {
   S.caixa(x, y, w, h, MA); S.rect(x, y, w, 1, MA[5]); S.rect(x, y, 1, h, MA[4]); S.rect(x + 2, y + 2, w - 4, 1, OURO[3]); S.rect(x + 2, y + 2, 1, h - 4, OURO[3]);
@@ -375,9 +446,9 @@ function momento(t) {
     tiro: t > 2.3 && t < 2.75 ? (t - 2.3) / 0.45 : -1, preso: t > 5.15 && t < 6.0 ? (t - 5.15) : -1,
   };
 }
-var SK = new Spr(170, 160, 70, 152), SV = new Spr(170, 160, 70, 152), SY = new Spr(170, 160, 70, 152), SS2 = new Spr(170, 160, 70, 152), SM = new Spr(170, 160, 70, 152), SR = new Spr(170, 160, 70, 152), SF = new Spr(170, 160, 70, 152), SE = new Spr(170, 160, 70, 152), SI = new Spr(170, 160, 70, 152), SCo = new Spr(170, 160, 70, 152), SCa = new Spr(170, 160, 70, 152), SB = new Spr(170, 160, 70, 152);
-function lutador(g, quem, X, Y, flip, p, flash) { var S = { kaue: SK, veio: SV, yuri: SY, sirlei: SS2, mona: SM, ricari: SR, fran: SF, enf: SE, isa: SI, conceicao: SCo, camila: SCa, bebe: SB }[quem]; S.limpa(); ({ kaue: kaue, veio: veio, yuri: yuri, sirlei: sirlei, mona: mona, ricari: ricari, fran: fran, enf: enf, isa: isa, conceicao: conceicao, camila: camila, bebe: bebe })[quem](S, p); S.poe(g, X, Y, flip, flash || 0); }
-function SPRV() { var q = VIT || 'kaue'; return { s: { kaue: SK, veio: SV, yuri: SY, sirlei: SS2, mona: SM, ricari: SR, fran: SF, enf: SE }[q], f: { kaue: kaue, veio: veio, yuri: yuri, sirlei: sirlei, mona: mona, ricari: ricari, fran: fran, enf: enf }[q] }; }
+var SK = new Spr(170, 160, 70, 152), SV = new Spr(170, 160, 70, 152), SY = new Spr(170, 160, 70, 152), SS2 = new Spr(170, 160, 70, 152), SM = new Spr(170, 160, 70, 152), SR = new Spr(170, 160, 70, 152), SF = new Spr(170, 160, 70, 152), SE = new Spr(170, 160, 70, 152), SO = new Spr(170, 160, 70, 152), SI = new Spr(170, 160, 70, 152), SCo = new Spr(170, 160, 70, 152), SCa = new Spr(170, 160, 70, 152), SB = new Spr(170, 160, 70, 152);
+function lutador(g, quem, X, Y, flip, p, flash) { var S = { kaue: SK, veio: SV, yuri: SY, sirlei: SS2, mona: SM, ricari: SR, fran: SF, enf: SE, ota: SO, isa: SI, conceicao: SCo, camila: SCa, bebe: SB }[quem]; S.limpa(); ({ kaue: kaue, veio: veio, yuri: yuri, sirlei: sirlei, mona: mona, ricari: ricari, fran: fran, enf: enf, ota: ota, isa: isa, conceicao: conceicao, camila: camila, bebe: bebe })[quem](S, p); S.poe(g, X, Y, flip, flash || 0); }
+function SPRV() { var q = VIT || 'kaue'; return { s: { kaue: SK, veio: SV, yuri: SY, sirlei: SS2, mona: SM, ricari: SR, fran: SF, enf: SE, ota: SO }[q], f: { kaue: kaue, veio: veio, yuri: yuri, sirlei: sirlei, mona: mona, ricari: ricari, fran: fran, enf: enf, ota: ota }[q] }; }
 function cena(g, fundo, t) {
   var m = momento(t);
   g.drawImage(fundo, 0, 0);
@@ -871,6 +942,7 @@ var IMP = {
   sirlei: { soco: [0.25, 46, -72], chute: [0.25, 40, -40] },
   mona: { soco: [0.15, 56, -88], chute: [0.25, 40, -58], rebolada: [0.3, 18, -52], romance: [1.5, 30, -124] },
   ricari: { lixa: [0.15, 52, -82], alicate: [0.25, 46, -64], chute: [0.25, 38, -54] },
+  ota: { soco: [0.15, 56, -96], chute: [0.25, 52, -72] },
   enf: { prancheta: [0.15, 54, -84], chute: [0.25, 40, -58], injecao: [0.5, 42, -78] },
   fran: { violao: [0.2, 62, -78], violada: [0.4, 54, -68], chute: [0.25, 39, -58], mosh: [0.8, 30, -60] }
 };
@@ -910,7 +982,7 @@ function glitch(g, x, y, sem) {
     g.restore();
   }
 }
-var MOV = { kaue: { soco: 0.5, chute: 0.7, defesa: 1.0, lata: 1.3, gole: 1.5, gancho: 0.8 }, veio: { pincelada: 0.5, chute: 0.7, defesa: 1.0, respingo: 1.1, moldura: 1.6, borrao: 1.8 }, yuri: { soco: 0.5, chute: 0.7, defesa: 1.0, binario: 1.2, ctrlz: 1.3, monitor: 1.4 }, sirlei: { soco: 0.6, chute: 0.7, defesa: 1.0, pinscher: 1.1, pitbull: 1.3, buldogue: 1.6 }, mona: { soco: 0.5, chute: 0.7, defesa: 1.0, suspiro: 1.3, rebolada: 1.0, romance: 2.1 }, ricari: { lixa: 0.5, chute: 0.7, defesa: 1.0, esmalte: 1.2, alicate: 0.7, critica: 2.4 }, fran: { violao: 0.7, chute: 0.7, defesa: 1.0, tatuagem: 2.6, violada: 0.9, mosh: 1.2 } , enf: { prancheta: 0.5, chute: 0.7, defesa: 1.0, prontuario: 1.3, injecao: 1.3, pressao: 1.7 } };
+var MOV = { kaue: { soco: 0.5, chute: 0.7, defesa: 1.0, lata: 1.3, gole: 1.5, gancho: 0.8 }, veio: { pincelada: 0.5, chute: 0.7, defesa: 1.0, respingo: 1.1, moldura: 1.6, borrao: 1.8 }, yuri: { soco: 0.5, chute: 0.7, defesa: 1.0, binario: 1.2, ctrlz: 1.3, monitor: 1.4 }, sirlei: { soco: 0.6, chute: 0.7, defesa: 1.0, pinscher: 1.1, pitbull: 1.3, buldogue: 1.6 }, mona: { soco: 0.5, chute: 0.7, defesa: 1.0, suspiro: 1.3, rebolada: 1.0, romance: 2.1 }, ricari: { lixa: 0.5, chute: 0.7, defesa: 1.0, esmalte: 1.2, alicate: 0.7, critica: 2.4 }, fran: { violao: 0.7, chute: 0.7, defesa: 1.0, tatuagem: 2.6, violada: 0.9, mosh: 1.2 } , enf: { prancheta: 0.5, chute: 0.7, defesa: 1.0, prontuario: 1.3, injecao: 1.3, pressao: 1.7 }, ota: { soco: 0.5, chute: 0.7, defesa: 1.0, pedra: 1.3, grito: 1.5, choro: 1.8 } };
 function vitrine(g, fundo, quem, mov, tt, t) {
   var im = (IMP[quem] || {})[mov], tr = im && tt > im[0] && tt < im[0] + 0.16 ? Math.round((1 - (tt - im[0]) / 0.16) * 2) * (Math.floor(tt * 60) % 2 ? 1 : -1) : 0;
   g.drawImage(fundo, 96 - tr, 62, 192, 144, 0, 0, 192, 144); g.save(); g.translate(tr, 0);
@@ -1022,6 +1094,9 @@ function golpe(g, quem, mov, tt, t, X, Y, pe) {
     if (mov === 'mosh') { var mq2 = Math.min(1, tt / 0.8), dm = desloc(mov, tt); X += dm[0]; Y += dm[1]; p.smash = mq2 < 0.6 ? 0 : 1; }
     if (mov === 'romance') { if (tt < 1.1) p.le = true; else p.pose = pulso(tt, 1.1, 0.9) > 0.5 ? 1 : pulso(tt, 1.1, 0.9) * 2; }
     if (mov === 'prancheta') p.prancheta = pulso(tt, 0, 0.35);
+    if (mov === 'pedra') { p.lanca = tt < 0.25 ? tt / 0.25 : tt < 0.95 ? 1 : Math.max(0, 1 - (tt - 0.95) / 0.3); p.semBola = tt > 0.2 && tt < 1.15; }
+    if (mov === 'grito') p.grita = tt > 0.1 && tt < 1.4;
+    if (mov === 'choro') p.chora = tt > 0.1 && tt < 1.7;
     if (mov === 'prontuario') p.escreve = Math.min(1, tt / 0.8);
     if (mov === 'injecao') { p.injecao = true; X += desloc(mov, tt)[0]; }
     if (mov === 'pressao') { p.pressao = Math.min(1, tt / 0.35); p.bomba = tt > 0.5 && tt < 1.5 ? (Math.sin(tt * 16) + 1) / 2 : 0; }
@@ -1058,6 +1133,21 @@ function golpe(g, quem, mov, tt, t, X, Y, pe) {
     if (tt > 0.9) { var nq = Math.min(1, (tt - 0.9) * 3); nuvemTriste(g, X + (ALVO || 110), Y - 104 + (1 - nq) * 10, t); }
     if (tt > 1.3) { unhaQuebrada(g, X + (ALVO ? ALVO - 4 : 106), Y - 80 + Math.min(20, (tt - 1.3) * 30)); }
     if (tt > 1.5) texto(g, 'DANO PSICOLÓGICO', X + (ALVO || 82), Y - 30, 8, '#c9a8f0', '#1a0f14');
+  }
+  if (mov === 'pedra' && tt > 0.2 && tt < 1.15) {
+    var ida = tt < 0.75 ? (tt - 0.2) / 0.55 : 1 - (tt - 0.75) / 0.4, pbx = X + 64 + Math.max(0, ida) * 150;
+    bolaVoa(g, X + 56, Y - 95, pbx, Y - 95 + Math.sin(ida * Math.PI) * -10);
+  }
+  if (mov === 'grito' && tt > 0.25 && tt < 1.45) {
+    var gk = Math.min(1, (tt - 0.25) * 4);
+    g.strokeStyle = 'rgba(255,244,220,0.7)'; g.lineWidth = 2; for (var on = 0; on < 3; on++) { var rr = ((tt - 0.25) * 140 + on * 30) % 110; g.beginPath(); g.arc(X + 14, Y - 110, rr, -0.6, 0.6); g.stroke(); }
+    texto(g, 'TÉCNICA SECRETA', X + 70, Y - 146, Math.round(8 + gk * 4), '#ffd23f', '#1a0f14'); if (tt > 0.6) texto(g, 'PEDRA ROLANTE!!!', X + 76, Y - 132, 10 + Math.round(Math.sin(tt * 30)), '#ff6a50', '#1a0f14');
+  }
+  if (mov === 'choro' && tt < 1.8) {
+    var alc = (ALVO || 100) + 24, pw = Math.min(1, Math.max(0, tt - 0.2) / 0.7) * alc;
+    if (pw > 0) { g.fillStyle = 'rgba(120,190,240,0.55)'; g.beginPath(); g.ellipse(X + 6 + pw / 2, Y + 1, pw / 2, 3, 0, 0, 6.29); g.fill(); g.fillStyle = 'rgba(220,240,255,0.7)'; g.fillRect(Math.round(X + 10 + pw * 0.3), Y - 1, Math.round(pw * 0.3), 1); }
+    for (var lg = 0; lg < 6; lg++) { var lq = (tt * 2 + lg / 6) % 1; g.fillStyle = '#8ad0f4'; g.fillRect(Math.round(X + 10 + (lg % 2 ? 6 : -4) + lq * (lg % 2 ? 14 : -10)), Math.round(Y - 108 + lq * lq * 100), 2, 3); }
+    if (tt > 0.15 && tt < 1.0) texto(g, 'BUÁÁÁ', X + 4, Y - 134, 9, '#8ad0f4', '#1a0f14');
   }
   if (mov === 'prontuario' && tt < 1.4) {
     if (tt > 0.05 && tt < 0.7) balao(g, X + 6, Y - 128, 'Só eu entendo');
@@ -1441,6 +1531,49 @@ function enfermaria() {
   });
 }
 
+// --- Convenção de Anime: telão, faixas, estandes de bonecos e pelúcias, público e luzes coloridas
+function convencao() {
+  var S = new Spr(W, H, 0, 0);
+  area(S, 0, 0, W, 160, rampa(['#0a0614', '#120a22', '#1c1232', '#281a44', '#36245a']), function (x, y) { return 0.7 - y / 260 + (H2(x >> 2, y >> 2) - 0.5) * 0.08 - Math.abs(x - 192) / 700; });
+  // treliça de luz no teto
+  S.rect(0, 6, W, 2, '#3a3a4a'); S.rect(0, 16, W, 2, '#3a3a4a'); for (var tx = 0; tx < W; tx += 12) { S.line(tx, 8, tx + 6, 16, '#4a4a5a'); S.line(tx + 6, 16, tx + 12, 8, '#4a4a5a'); }
+  [40, 110, 270, 340].forEach(function (lx, i) { S.caixa(lx - 4, 18, 8, 7, rampa(['#1a1a22', '#2a2a36', '#3a3a4a']), 0.2); S.rect(lx - 3, 25, 6, 1, ['#ff6ad0', '#4fd1e8', '#ffd23f', '#7ae06a'][i]); });
+  // telão
+  S.caixa(130, 26, 124, 70, rampa(['#0c0c12', '#16161e', '#22222c']), 0.1);
+  area(S, 134, 30, 116, 62, rampa(['#3a0a2a', '#7a1a3a', '#c8403a', '#f08a3a', '#ffd06a']), function (x, y) { return 0.9 - (y - 30) / 70; });
+  S.ell(192, 70, 14, 14, rampa(['#ffe08a', '#fff0c0', '#ffffff']), 0.3);
+  S.poly([[134, 92], [160, 74], [180, 84], [204, 70], [228, 82], [250, 76], [250, 92]], rampa(['#1a0612', '#2a0c1c']), 0);
+  S.poly([[198, 92], [200, 70], [204, 64], [208, 70], [210, 92]], rampa(['#0c0408', '#1a0812']), 0); S.ell(204, 61, 3.4, 3.6, rampa(['#0c0408', '#1a0812']), 0); S.line(208, 66, 222, 52, '#d8dce2');
+  // faixas penduradas
+  [[8, '#d23b2f'], [54, '#3d7bd8'], [304, '#8c4ead'], [350, '#38a197']].forEach(function (f, i) {
+    S.caixa(f[0], 20, 26, 60, rampa([f[1], f[1], '#ffffff']), 0.05); S.poly([[f[0], 80], [f[0] + 26, 80], [f[0] + 13, 88]], rampa([f[1], f[1]]), 0);
+    S.ell(f[0] + 13, 40, 7, 7, rampa(['#f4f4ee', '#ffffff']), 0.4); S.ell(f[0] + 13, 40, 3, 3, rampa([f[1], f[1]]), 0); for (var l = 0; l < 3; l++) S.rect(f[0] + 6, 54 + l * 6, 14 - l * 3, 2, '#f4f4ee');
+  });
+  // estande de bonecos (esquerda)
+  S.caixa(8, 96, 104, 44, rampa(['#2a1a3a', '#3a2650', '#4a3266']), 0.1);
+  for (var pr = 0; pr < 2; pr++) { S.rect(12, 112 + pr * 16, 96, 2, '#8a7aa0'); for (var bq = 0; bq < 8; bq++) { var cor = ['#d23b2f', '#3d7bd8', '#f2c230', '#e0457b', '#5ccf8a', '#ff8f2e', '#c9ccd1', '#8c4ead'][(bq + pr * 3) % 8]; S.caixa(15 + bq * 12, 104 + pr * 16, 6, 8, rampa([cor, cor, '#ffffff']), 0.1); S.ell(18 + bq * 12, 102 + pr * 16, 2.6, 2.6, KP, 0.2); S.ell(18 + bq * 12, 100 + pr * 16, 2.8, 1.6, rampa([['#1a1a1a', '#f2c230', '#e0457b', '#3d7bd8'][bq % 4], '#ffffff']), 0); } }
+  S.caixa(2, 140, 116, 18, rampa(['#7a1414', '#a82020', '#d23b2f']), 0.1); S.rect(2, 140, 116, 2, '#f2c230');
+  // estande de pelúcias (direita)
+  S.caixa(272, 96, 104, 44, rampa(['#1a2a3a', '#243a50', '#304a66']), 0.1);
+  for (var pl = 0; pl < 7; pl++) { var pc = ['#ff8fb8', '#ffd23f', '#8ad0f4', '#ffffff', '#7ae06a', '#ff8f2e', '#c9a8f0'][pl], px = 282 + pl * 14, py = 128 - (pl % 2) * 6; S.ell(px, py, 6, 6, rampa([pc, pc, '#ffffff']), 0.2); S.ell(px - 3, py - 6, 2, 2.4, rampa([pc, '#ffffff']), 0); S.ell(px + 3, py - 6, 2, 2.4, rampa([pc, '#ffffff']), 0); S.set(px - 2, py - 1, '#1a0f14'); S.set(px + 2, py - 1, '#1a0f14'); S.set(px, py + 1, '#e0457b'); }
+  S.caixa(266, 140, 116, 18, rampa(['#14406a', '#1e5a90', '#3d7bd8']), 0.1); S.rect(266, 140, 116, 2, '#4fd1e8');
+  // público no fundo
+  for (var pb = 0; pb < 26; pb++) { var bx = 118 + pb * 6 + (pb % 2) * 2, by = 150 - (pb % 3) * 2; S.ell(bx, by, 3.2, 3.6, rampa(['#0a0612', '#160e22', '#22162e']), 0); S.caixa(bx - 4, by + 3, 8, 8, rampa(['#0a0612', '#160e22']), 0); }
+  // carpete
+  pisoPersp(S, 160, rampa(['#1a1e3a', '#242a50', '#303866', '#3e4880']), null, 60, false);
+  return fim(S, function (g) {
+    [[40, '255,106,208'], [110, '79,209,232'], [270, '255,210,63'], [340, '122,224,106']].forEach(function (l) {
+      g.save(); g.globalCompositeOperation = 'lighter'; var r = g.createLinearGradient(0, 26, 0, 200); r.addColorStop(0, 'rgba(' + l[1] + ',0.28)'); r.addColorStop(1, 'rgba(' + l[1] + ',0)'); g.fillStyle = r;
+      g.beginPath(); g.moveTo(l[0] - 3, 26); g.lineTo(l[0] + 3, 26); g.lineTo(l[0] + 40, 200); g.lineTo(l[0] - 40, 200); g.closePath(); g.fill(); g.restore();
+      pocaLuz(g, l[0], 190, 44, 8, l[1], 0.3);
+    });
+    texto(g, 'ANIME FEST', 192, 38, 11, '#fff4dc', '#1a0f14'); texto(g, 'BONECOS', 60, 92, 7, '#f2c230'); texto(g, 'PELÚCIAS', 324, 92, 7, '#4fd1e8');
+    for (var cf = 0; cf < 40; cf++) { g.fillStyle = ['#ff6ad0', '#4fd1e8', '#ffd23f', '#7ae06a', '#ffffff'][cf % 5]; g.fillRect(Math.round(H2(cf, 31) * W), Math.round(H2(cf, 32) * 150), 2, 1); }
+    silhueta(g, 'rgba(8,4,14,0.92)', function (c) { c.rect(0, 198, 40, 18); c.rect(6, 188, 10, 11); c.rect(20, 190, 12, 9); c.rect(346, 196, 38, 20); c.rect(352, 186, 10, 11); c.rect(368, 188, 12, 9); });
+    vinheta(g, 'rgba(200,120,255,0.07)');
+  });
+}
+
 function jardim() {
   var S = new Spr(W, H, 0, 0);
   var CEU = rampa(['#3a7ac0', '#4e8ed0', '#66a4dc', '#82bae6', '#a2d0ee', '#c4e4f6']);
@@ -1795,7 +1928,7 @@ function isa(S, p) {
 function conceicao(S, p) { var q = {}; for (var k in p) q[k] = p[k]; q.liso = true; q.vest = VC; sirlei(S, q); }
 function camila(S, p) { var q = {}; for (var k in p) q[k] = p[k]; q.camila = true; q.saia = true; ricari(S, q); }
 
-function fundoDe(q) { FD[q] = FD[q] || (q === 'veio' ? palco() : { ricari: salaoUnhas, yuri: laboratorio, kaue: lojaBebidas, mona: biblioteca, sirlei: jardim, fran: showRock, enf: enfermaria }[q]()); return FD[q]; }
+function fundoDe(q) { FD[q] = FD[q] || (q === 'veio' ? palco() : { ricari: salaoUnhas, yuri: laboratorio, kaue: lojaBebidas, mona: biblioteca, sirlei: jardim, fran: showRock, enf: enfermaria, ota: convencao }[q]()); return FD[q]; }
 var FD = {};
 function rodado(g, quem, X, Y, a, flip, p, flash) { g.save(); g.translate(Math.round(X), Math.round(Y)); g.rotate(a); lutador(g, quem, 0, 0, flip, p, flash); g.restore(); }
 function balaoFala(g, x, y, txt) { g.font = 'bold 9px Barlow, sans-serif'; var w = Math.ceil(g.measureText(txt).width) + 10; g.fillStyle = '#1a0f14'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#fff4dc'; g.fillRect(x, y, w, 14); g.fillStyle = '#1a0f14'; g.fillRect(x + 6, y + 14, 4, 3); g.fillStyle = '#1a0f14'; g.textBaseline = 'top'; g.fillText(txt, x + 5, y + 2); g.textBaseline = 'alphabetic'; }
@@ -2099,5 +2232,63 @@ function finalEnf(g, fundo, t) {
   return { hits: hits, txt: txt, treme: tre };
 }
 
-return { golpe: golpe, IMP: IMP, desloc: desloc, texto: texto, impacto: impacto, faisca: faisca, escudo: escudo, estrelas: estrelas, pow: pow, coracao: coracao, vit: function (q) { VIT = q; }, alvo: function (d) { ALVO = d; }, esp: function (b) { ESP = b; }, MOV: MOV, FIM_K: FIM_K, FIM_V: FIM_V, vitrine: vitrine, finalKaue: finalKaue, finalVeio: finalVeio, FIM_S: FIM_S, FIM_M: FIM_M, FIM_R: FIM_R, FIM_F: FIM_F, finalSirlei: finalSirlei, finalMona: finalMona, finalRicari: finalRicari, finalFran: finalFran, FIM_Y: FIM_Y, finalYuri: finalYuri, FIM_E: FIM_E, finalEnf: finalEnf, capa: capa, CENARIOS: { veio: cen('veio', palco), ricari: cen('ricari', salaoUnhas), yuri: cen('yuri', laboratorio), kaue: cen('kaue', lojaBebidas), mona: cen('mona', biblioteca), sirlei: cen('sirlei', jardim), fran: cen('fran', showRock), enf: cen('enf', enfermaria) }, vinheta: vinheta, W: W, H: H, Spr: Spr, kaue: kaue, veio: veio, lutador: lutador, palco: palco, luz: luz, sombra: sombra, cena: cena, painel: painel };
+// --- Kaue Otaku: episódio final. A tela vira abertura de anime, sequência com o mangual e "continua no próximo episódio"
+var FIM_O = 6.8;
+function linhasVel(g, t, radial) {
+  var r = g.createLinearGradient(0, 0, 0, H); r.addColorStop(0, '#ff9a3a'); r.addColorStop(0.6, '#e0402f'); r.addColorStop(1, '#5a0c1c'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,244,220,0.55)';
+  for (var i = 0; i < 40; i++) {
+    if (radial) { var a = i / 40 * 6.283 + t * 0.6, r0 = 60 + H2(i, 3) * 40; g.save(); g.translate(192, 110); g.rotate(a); g.fillRect(r0, -1, 240, 1 + (i % 3)); g.restore(); }
+    else { var yy = Math.round(H2(i, 5) * H), xx = Math.round(((H2(i, 6) * W) - t * 900) % (W + 120)); g.fillRect(xx < -120 ? xx + W + 120 : xx, yy, 60 + (i % 4) * 20, 1); }
+  }
+}
+function finalOta(g, fundo, t) {
+  var kx = 140, vx = 252, hits = 0, txt = '', tre = 0, vit = VIT || 'yuri', mx = kx + 56, my = CHAO - 95;
+  if (t < 1.3) {
+    linhasVel(g, t, true);
+    sombra(g, vx, CHAO + 1, 20); lutador(g, vit, vx, CHAO, true, { t: t, parado: true });
+    lutador(g, 'ota', kx, CHAO, false, { t: t, grita: t > 0.3 });
+    var sx = lerp(-120, 192, sm(0, 0.6, t)); texto(g, 'EPISÓDIO FINAL', sx, 34, 18, '#fff4dc', '#1a0f14');
+  } else if (t < 4.0) {
+    // sequência de pancadas com a bola de pedra
+    linhasVel(g, t, false);
+    var n = Math.floor((t - 1.3) / 0.45), u = ((t - 1.3) % 0.45) / 0.45, chega = Math.sin(u * Math.PI);
+    hits = n + (u > 0.5 ? 1 : 0); tre = 1.2;
+    var bate = u > 0.42 && u < 0.62;
+    sombra(g, vx, CHAO + 1, 20); lutador(g, vit, vx + (bate ? 3 : 0), CHAO, true, { t: t, hit: hits ? 1 : 0 }, bate ? 0.5 : 0);
+    lutador(g, 'ota', kx, CHAO, false, { t: t, lanca: 1, semBola: true });
+    var bx = mx + chega * (vx - mx - 6), by = my + Math.sin(u * Math.PI * 2) * (n % 2 ? 22 : -22) * (1 - chega * 0.6);
+    bolaVoa(g, mx, my, bx, by); if (bate) faisca(g, vx - 8, my, (u - 0.42) / 0.2);
+    txt = 'GOLPE ' + (n + 1) + '!';
+  } else if (t < 4.9) {
+    // bola erguida bem alto e a pancada final
+    linhasVel(g, t, true);
+    var q = sm(4.0, 4.5, t), bx2 = lerp(mx - 10, vx, q), by2 = t < 4.5 ? lerp(my, -30, Math.sin(q * Math.PI * 0.5)) + q * q * (CHAO - 70) : CHAO - 80;
+    hits = 7 + (t > 4.5 ? 3 : 0); tre = t > 4.5 ? 3 : 0.5;
+    sombra(g, vx, CHAO + 1, 20); lutador(g, vit, vx, CHAO, true, { t: t, hit: t > 4.5 ? 1 : 0 }, t > 4.5 && (t * 20 | 0) % 2 ? 0.5 : 0);
+    lutador(g, 'ota', kx, CHAO, false, { t: t, lanca: 1, semBola: true });
+    bolaVoa(g, mx, my, bx2, by2);
+    if (t > 4.5 && t < 4.62) { g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(0, 0, W, H); }
+    if (t > 4.5) impacto(g, vx - 4, CHAO - 80, (t - 4.5) / 0.3, '#ffd23f');
+    txt = 'TÉCNICA SECRETA!';
+  } else {
+    // imagem congelada em sépia, com a seta de "continua"
+    g.drawImage(fundoDe('ota'), 0, 0);
+    hits = 10; var tomb = Math.min(1, (t - 4.9) / 0.4);
+    sombra(g, vx + 20, CHAO + 1, 22); rodado(g, vit, vx + tomb * 26, CHAO - 4, -1.45 * tomb, true, { t: 0, hit: 1 });
+    sombra(g, kx, CHAO + 1, 20); lutador(g, 'ota', kx, CHAO, false, { t: 0, parado: true });
+    if (t > 5.4) {
+      g.fillStyle = 'rgba(170,120,60,0.45)'; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(40,20,8,0.25)'; for (var yl = 0; yl < H; yl += 3) g.fillRect(0, yl, W, 1);
+      var ax = lerp(-200, 12, sm(5.4, 5.8, t));
+      g.fillStyle = '#1a0f14'; g.beginPath(); g.moveTo(ax, 176); g.lineTo(ax + 178, 176); g.lineTo(ax + 196, 189); g.lineTo(ax + 178, 202); g.lineTo(ax, 202); g.closePath(); g.fill();
+      g.fillStyle = '#e8d4a8'; g.beginPath(); g.moveTo(ax + 2, 178); g.lineTo(ax + 177, 178); g.lineTo(ax + 192, 189); g.lineTo(ax + 177, 200); g.lineTo(ax + 2, 200); g.closePath(); g.fill();
+      texto(g, 'CONTINUA NO PRÓXIMO EPISÓDIO', ax + 94, 189, 8, '#3a2010');
+    }
+  }
+  vinheta(g, 'rgba(255,180,120,0.06)');
+  return { hits: hits, txt: txt, treme: tre };
+}
+
+return { golpe: golpe, IMP: IMP, desloc: desloc, texto: texto, impacto: impacto, faisca: faisca, escudo: escudo, estrelas: estrelas, pow: pow, coracao: coracao, vit: function (q) { VIT = q; }, alvo: function (d) { ALVO = d; }, esp: function (b) { ESP = b; }, MOV: MOV, FIM_K: FIM_K, FIM_V: FIM_V, vitrine: vitrine, finalKaue: finalKaue, finalVeio: finalVeio, FIM_S: FIM_S, FIM_M: FIM_M, FIM_R: FIM_R, FIM_F: FIM_F, finalSirlei: finalSirlei, finalMona: finalMona, finalRicari: finalRicari, finalFran: finalFran, FIM_Y: FIM_Y, finalYuri: finalYuri, FIM_E: FIM_E, finalEnf: finalEnf, FIM_O: FIM_O, finalOta: finalOta, capa: capa, CENARIOS: { veio: cen('veio', palco), ricari: cen('ricari', salaoUnhas), yuri: cen('yuri', laboratorio), kaue: cen('kaue', lojaBebidas), mona: cen('mona', biblioteca), sirlei: cen('sirlei', jardim), fran: cen('fran', showRock), enf: cen('enf', enfermaria), ota: cen('ota', convencao) }, vinheta: vinheta, W: W, H: H, Spr: Spr, kaue: kaue, veio: veio, lutador: lutador, palco: palco, luz: luz, sombra: sombra, cena: cena, painel: painel };
 })();
