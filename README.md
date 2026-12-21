@@ -6,12 +6,12 @@ Jogo de luta em pixel art para celular deitado. Um jogador contra a máquina, co
 
 Abra a página no navegador do celular, deite o aparelho e toque na tela. O jogo entra em tela cheia.
 
-- Direcional: andar para frente e para trás. Baixo serve para o especial de baixo.
+- Analógico (metade esquerda da tela, aparece onde o dedo encosta): andar para frente e para trás. Puxar para baixo serve para o especial de baixo.
 - Soco, Chute e Defesa (segure para defender).
 - Especial: sozinho, com frente ou com baixo, são três golpes diferentes por lutador.
 - Final: acende quando a barra azul enche. É um supergolpe com animação própria.
 
-Melhor de 3 rounds de 99 segundos, com 3 dificuldades.
+Melhor de 3 rounds de 99 segundos, com 3 dificuldades. No menu, toque de novo no lutador escolhido (ou em GOLPES) para ver a lista de golpes com animação, descrição e comando.
 
 No iPhone o Safari não deixa sites entrarem em tela cheia. Use "Adicionar à Tela de Início" e abra pelo ícone.
 

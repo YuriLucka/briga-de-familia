@@ -14,6 +14,32 @@
     suspiro: 'Suspiro', rebolada: 'Rebolada', romance: 'Romance', esmalte: 'Esmalte', alicate: 'Alicate', critica: 'Crítica',
     tatuagem: 'Tatuagem', violada: 'Violada', mosh: 'Mosh'
   };
+  var BIO = {
+    kaue: 'Joga no PC, vive na academia e não larga o energético.', veio: 'Pintor. Transforma qualquer briga num quadro.',
+    yuri: 'Programador. Resolve tudo com código, ou com o monitor.', sirlei: 'Não sai de casa sem os três cachorros.',
+    mona: 'Maratona dorama e lê romance picante sem vergonha nenhuma.', ricari: 'Baixinha porém nervosa. Nail designer de mão cheia.',
+    fran: 'Tatuadora. Não larga o violão nem no meio da briga.'
+  };
+  var DESC = {
+    soco: 'Soco rápido de curta distância.', chute: 'Chute de média distância, alcança mais que o soco.', defesa: 'Segure para bloquear: o golpe tira bem menos vida.',
+    pincelada: 'Pincelada certeira, como quem termina um quadro.', lixa: 'Golpe de lixa de unha, rápido e afiado.', violao: 'Pancada de violão no ritmo da música.',
+    lata: 'Arremessa uma lata de energético de longe.', gole: 'Toma um gole e parte pra cima com tudo.', gancho: 'Gancho de baixo pra cima, de perto.',
+    respingo: 'Sacode o pincel e manda tinta longe.', moldura: 'Prende o adversário dentro de uma moldura.', borrao: 'Borra o chão de tinta embaixo do adversário.',
+    binario: 'Dispara uma linha de código binário.', ctrlz: 'Desfaz a posição e reaparece atrás do adversário. Não dá dano.', monitor: 'Arremessa o monitor. O backup fica pra depois.',
+    pinscher: 'Solta o pinscher, que corre e morde.', pitbull: 'A pitbull salta no adversário. O mais forte dos três.', buldogue: 'O buldogue vai devagar, mas chega.',
+    suspiro: 'Suspira e manda um coração apaixonado.', rebolada: 'Vira de costas e empurra o adversário na rebolada.', romance: 'Lê o romance e faz uma pose que ninguém esperava.',
+    esmalte: 'Arremessa um vidro de esmalte.', alicate: 'Belisca com o alicate de cutícula.', critica: 'Critica a unha do adversário: dano psicológico, passa pela defesa.',
+    tatuagem: 'Faz uma tatuagem engraçada no adversário.', violada: 'Gira o violão e acerta em cheio.', mosh: 'Pula no adversário como num show de rock.'
+  };
+  var DESC_SOCO = { sirlei: 'Empurrão com bronca incluída.', yuri: 'Soco de quem passou a noite programando.', kaue: 'Soco de quem treina todo dia na academia.', mona: 'Soco entre um capítulo e outro.' };
+  var DESC_FIM = {
+    kaue: 'Toma 5 energéticos seguidos e sai dando murro.', veio: 'Pinta o adversário num quadro, pincelada por pincelada, e assina.',
+    yuri: 'Formata o adversário, que vira bebê por alguns segundos e apanha.', sirlei: 'Tricota um casulo de lã em volta do adversário.',
+    mona: 'Três poses do livro e uma chave de coxa no fim.', ricari: 'Manda a Isa, que chora e chama as avós Sirlei e Conceição.',
+    fran: 'Chama a Camila, que obriga o adversário a posar para fotos. Distraído, leva um socão.'
+  };
+  var NOME_BASICO = { soco: 'Soco', pincelada: 'Pincelada', lixa: 'Lixa', violao: 'Violão', chute: 'Chute', defesa: 'Defesa' };
+  var COMANDO = ['Soco', 'Chute', 'Segure Defesa', 'Especial', 'Frente + Especial', 'Baixo + Especial', 'Final (barra cheia)'];
   var FIM = {
     kaue: [A.finalKaue, A.FIM_K], veio: [A.finalVeio, A.FIM_V], yuri: [A.finalYuri, A.FIM_Y], sirlei: [A.finalSirlei, A.FIM_S],
     mona: [A.finalMona, A.FIM_M], ricari: [A.finalRicari, A.FIM_R], fran: [A.finalFran, A.FIM_F]
@@ -31,6 +57,8 @@
     buldogue: [0.15, 1.6, function (tt) { return 22 + (tt - 0.15) * 90; }, 10]
   };
   // golpes de contato (o momento e o alcance vêm da tabela IMP da arte)
+  // alcance extra além do desenho do golpe (corpo do adversário e golpes de agarrar)
+  var ALCANCE = { romance: 46, gancho: 10 };
   var DANO = { soco: 6, pincelada: 6, lixa: 6, violao: 7, chute: 8, gancho: 13, gole: 12, borrao: 11, rebolada: 11, romance: 15, alicate: 10, violada: 12, mosh: 12 };
   // golpes especiais sem contato direto: [momento, distância mínima, distância máxima, dano, passa pela defesa]
   var TRUQUE = { moldura: [0.7, 50, 135, 12, false], critica: [1.5, 0, 999, 11, true], tatuagem: [1.5, 0, 135, 12, false] };
@@ -71,19 +99,29 @@
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, solta); });
   });
-  var dpad = document.getElementById('direcional'), setas = dpad.querySelectorAll('.seta'), dedos = {};
-  function atualizaDpad() {
+  // analógico flutuante: a base aparece onde o dedo encosta na metade esquerda; o pino segue o dedo
+  var ana = document.getElementById('analogico'), base = ana.querySelector('.base'), pino = ana.querySelector('.pino'), anaDedo = null, anaC = null;
+  function anaSolta() {
+    anaDedo = null; ana.classList.remove('ativo', 'baixo'); base.style.left = base.style.top = ''; pino.style.transform = '';
     entJ.esq = entJ.dir = entJ.baixo = false;
-    Object.keys(dedos).forEach(function (k) { entJ[dedos[k]] = true; });
-    setas[0].classList.toggle('on', entJ.esq); setas[1].classList.toggle('on', entJ.baixo); setas[2].classList.toggle('on', entJ.dir);
   }
-  function dpadToque(e) {
-    var r = dpad.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width;
-    dedos[e.pointerId] = fx < 0.36 ? 'esq' : fx > 0.64 ? 'dir' : 'baixo'; atualizaDpad();
+  function anaMove(e) {
+    var raio = base.offsetWidth * 0.42, dx = e.clientX - anaC[0], dy = e.clientY - anaC[1], d = Math.hypot(dx, dy);
+    if (d > raio) { dx *= raio / d; dy *= raio / d; }
+    pino.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    var nx = dx / raio, ny = dy / raio;
+    entJ.dir = nx > 0.35; entJ.esq = nx < -0.35; entJ.baixo = ny > 0.5;
+    ana.classList.toggle('baixo', entJ.baixo);
   }
-  dpad.addEventListener('pointerdown', function (e) { e.preventDefault(); try { dpad.setPointerCapture(e.pointerId); } catch (er) { } dpadToque(e); });
-  dpad.addEventListener('pointermove', function (e) { if (dedos[e.pointerId]) dpadToque(e); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { dpad.addEventListener(ev, function (e) { delete dedos[e.pointerId]; atualizaDpad(); }); });
+  ana.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); if (anaDedo !== null) return;
+    try { ana.setPointerCapture(e.pointerId); } catch (er) { }
+    anaDedo = e.pointerId; var r = ana.getBoundingClientRect();
+    anaC = [e.clientX, e.clientY]; base.style.left = (e.clientX - r.left) + 'px'; base.style.top = (e.clientY - r.top) + 'px';
+    ana.classList.add('ativo'); anaMove(e);
+  });
+  ana.addEventListener('pointermove', function (e) { if (e.pointerId === anaDedo) anaMove(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { ana.addEventListener(ev, function (e) { if (e.pointerId === anaDedo) anaSolta(); }); });
   document.getElementById('pausa').addEventListener('click', function () { if (estado === 'luta') { pausaMenu = true; controles.hidden = true; } });
 
   // teclado, para testar no computador com ?pc
@@ -127,7 +165,7 @@
     else if (TOQUE && PODE_FS && !PC && !emTelaCheia() && estado !== 'titulo') mostraAviso('Tela cheia', 'O jogo roda em tela cheia. Toque no botão para voltar.', 'Voltar para a tela cheia');
     else aviso.hidden = true;
     pausado = !aviso.hidden;
-    if (pausado) { entJ = novaEntrada(); dedos = {}; atualizaDpad(); }
+    if (pausado) { entJ = novaEntrada(); anaSolta(); }
   }
   ['resize', 'orientationchange', 'fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { addEventListener(ev, function () { setTimeout(confere, 60); }); });
   document.addEventListener('fullscreenchange', confere); document.addEventListener('webkitfullscreenchange', confere);
@@ -156,7 +194,7 @@
     entJ = novaEntrada(); entC = novaEntrada();
   }
 
-  function acerta(f, o, dano, passa, x, y) {
+  function acerta(f, o, dano, passa, x, y, preso) {
     if (o.ko) return;
     if (o.mov === 'ctrlz' && o.tt > 0.3 && o.tt < 0.75) return;
     f.acertou = true;
@@ -166,7 +204,7 @@
       dano = Math.max(1, Math.round(dano * 0.15)); o.bloqT = 0.4; o.x += f.dir * 6;
       luta.fx.push({ tipo: 'txt', txt: 'BLOQUEOU', x: o.x, y: CHAO - 126, k: 0, cor: '#a8e4ff' });
     } else {
-      o.golpeado = 0.34; o.mov = null; o.x += f.dir * 12; luta.para = 0.07; luta.treme = 0.18;
+      o.golpeado = preso ? 0.9 : 0.34; o.mov = null; if (!preso) o.x += f.dir * 12; luta.para = 0.07; luta.treme = 0.18;
       luta.fx.push({ tipo: 'imp', x: x, y: y, k: 0 });
       if (f === luta.j) { luta.combo = luta.comboT > 0 ? luta.combo + 1 : 1; luta.comboT = 0.9; if (luta.combo > 1) luta.fx.push({ tipo: 'txt', txt: luta.combo + ' HITS', x: 70, y: 52, k: 0, cor: '#ffd23f', fixo: true }); }
     }
@@ -187,10 +225,10 @@
       var p = PROJ[m], d0 = (o.x - f.x0) * f.dir;
       if (tt >= p[0] && tt <= p[1] && d0 > 0 && p[2](tt) >= d0 - 14) { f.alc = d0 + 4; acerta(f, o, p[3], false, o.x - f.dir * 8, CHAO - 80); }
     } else if (im) {
-      if (antes < im[0] && tt >= im[0] && dist <= im[1] + 14 && dist > -12) acerta(f, o, DANO[m] || 8, false, f.x + f.dir * Math.min(dist, im[1]), CHAO + im[2]);
+      if (antes < im[0] && tt >= im[0] && dist <= im[1] + 22 + (ALCANCE[m] || 0) && dist > -12) acerta(f, o, DANO[m] || 8, false, f.x + f.dir * Math.min(dist, im[1]), CHAO + im[2]);
     } else if (TRUQUE[m]) {
       var r = TRUQUE[m];
-      if (antes < r[0] && tt >= r[0] && dist >= r[1] && dist <= r[2]) acerta(f, o, r[3], r[4], o.x, CHAO - 80);
+      if (antes < r[0] && tt >= r[0] && dist >= r[1] && dist <= r[2]) acerta(f, o, r[3], r[4], o.x, CHAO - 80, m === 'moldura');
     }
   }
 
@@ -218,9 +256,9 @@
     var antes = f.tt, m = f.mov; f.tt += dt;
     var d = A.desloc(m, Math.min(f.tt, A.MOV[f.q][m]));
     if (d[0]) {
-      var nx = f.x0 + f.dir * d[0];
-      nx = f.dir > 0 ? Math.min(nx, o.x - 28) : Math.max(nx, o.x + 28);
-      f.x = nx; limites(f);
+      // quem avança empurra o adversário; só para na parede
+      var nx = f.x0 + f.dir * d[0]; f.x = nx; limites(f);
+      if ((o.x - f.x) * f.dir < 28) { o.x = f.x + f.dir * 28; limites(o); if ((o.x - f.x) * f.dir < 28) { f.x = o.x - f.dir * 28; } }
     }
     if (m === 'ctrlz' && antes < 0.6 && f.tt >= 0.6) { f.alvo = o.x + f.dir * 36; f.x = Math.max(22, Math.min(W - 22, f.alvo)); }
     checaGolpe(f, o, antes);
@@ -321,6 +359,7 @@
   }
 
   // ---------- desenho
+  function outro(f) { return f === luta.j ? luta.c : luta.j; }
   function desenhaLutador(f) {
     var p = { t: T + f.fase }, mov = '__', tt = 0, d = [0, 0];
     if (f.mov) { mov = f.mov; tt = f.tt; d = A.desloc(mov, Math.min(tt, A.MOV[f.q][mov])); }
@@ -335,8 +374,9 @@
     if (f.ko) { g.translate(f.x, CHAO); g.rotate(-f.dir * f.cai * 1.45); g.translate(-f.x, -CHAO); }
     if (f.dir < 0) { g.translate(Xc * 2, 0); g.scale(-1, 1); }
     if (PROJ[mov] && f.alc < 9999) { g.beginPath(); g.rect(Xc - 400, 0, 400 + f.alc, H); g.clip(); }
-    A.esp(f.dir < 0);
+    A.esp(f.dir < 0); A.alvo(Math.max(30, (outro(f).x - Xc) * f.dir));
     A.golpe(g, f.q, mov, tt, T + f.fase, Math.round(Xc), CHAO, p);
+    A.alvo(0);
     if (f.bloqT > 0) A.escudo(g, Xc + 30, CHAO - 80, Math.min(1, f.bloqT * 3));
     A.esp(false);
     g.restore();
@@ -507,7 +547,7 @@
       A.sombra(g, x, 171, 16);
       A.lutador(g, Q[i], x, 170 - (sel ? Math.round(Math.abs(Math.sin(T * 5)) * 2) : 0), false, { t: T + i, parado: true });
       texto(NOME[Q[i]].toUpperCase(), x, 180, sel ? 9 : 8, sel ? '#ffd23f' : '#c8b8a0');
-      (function (k) { botoesTela.push({ x: x - 26, y: 50, w: 52, h: 136, f: function () { esc.sel = k; } }); })(i);
+      (function (k) { botoesTela.push({ x: x - 26, y: 50, w: 52, h: 136, f: function () { if (esc.sel === k) abreGolpes(); else esc.sel = k; } }); })(i);
     }
     for (var d = 0; d < 3; d++) (function (k) {
       var bx = 10 + k * 66, on = esc.dif === k;
@@ -515,7 +555,71 @@
       A.texto(g, DIF[k].nome, bx + 30, 202, 9, on ? '#1a0a10' : '#c8b8a0', null);
       botoesTela.push({ x: bx, y: 192, w: 60, h: 18, f: function () { esc.dif = k; } });
     })(d);
+    texto('Toque de novo no lutador para ver os golpes', 192, 42, 7, '#ffd23f');
+    botao('GOLPES', 206, 189, 78, 22, abreGolpes);
     botao('LUTAR!', 290, 189, 86, 22, function () {
+      var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
+      novaLuta(Q[esc.sel], sorteia(outros), esc.dif); vai('vs');
+    }, true);
+  }
+  // ---------- lista de golpes: cada golpe em animação, com descrição e comando
+  var prev = document.createElement('canvas'); prev.width = W; prev.height = H; var pg = prev.getContext('2d'); pg.imageSmoothingEnabled = false;
+  function abreGolpes() { esc.mov = 0; esc.t0 = T; vai('golpes'); }
+  function quebra(txt, larg, tam) {
+    g.font = 'bold ' + tam + 'px "Pixelify Sans", Barlow, sans-serif';
+    var pal = txt.split(' '), lin = [], l = '';
+    pal.forEach(function (p) { var t = l ? l + ' ' + p : p; if (g.measureText(t).width > larg && l) { lin.push(l); l = p; } else l = t; });
+    if (l) lin.push(l); return lin;
+  }
+  function listaGolpes(q) {
+    var ks = golpesDe(q);
+    return ks.map(function (m, i) {
+      var nome = i < 3 ? NOME_BASICO[m] : NOME_GOLPE[m], d = i === 0 ? (DESC_SOCO[q] || DESC[m]) : DESC[m];
+      return { mov: m, nome: nome, desc: d, cmd: COMANDO[i] };
+    }).concat([{ mov: 'final', nome: 'Golpe final', desc: DESC_FIM[q], cmd: COMANDO[6] }]);
+  }
+  function desenhaPrevia(q, item, t) {
+    var alvo = q === 'kaue' ? 'yuri' : 'kaue', X = 150, d = 82;
+    if (item.mov === 'final') {
+      var fim = FIM[q], tt = t % (fim[1] + 0.8);
+      A.vit(alvo); fim[0](pg, fundo(q), Math.min(tt, fim[1])); A.vit(null); return;
+    }
+    var dur = A.MOV[q][item.mov], tt2 = t % (dur + 0.7);
+    pg.drawImage(fundo(q), 0, 0);
+    A.sombra(pg, X + d, CHAO + 1, 18); A.lutador(pg, alvo, X + d, CHAO, true, { t: t + 1, parado: true });
+    pg.save();
+    if (PROJ[item.mov]) { pg.beginPath(); pg.rect(X - 400, 0, 400 + d + 2, H); pg.clip(); }
+    A.alvo(d); A.golpe(pg, q, item.mov, tt2, t, X, CHAO, { t: t, parado: true }); A.alvo(0);
+    pg.restore();
+    A.luz(pg);
+  }
+  function desenhaGolpes() {
+    var q = Q[esc.sel], itens = listaGolpes(q), it = itens[esc.mov];
+    g.fillStyle = '#140a0e'; g.fillRect(0, 0, W, H);
+    var r = g.createLinearGradient(0, 0, 0, H); r.addColorStop(0, '#3a1428'); r.addColorStop(1, '#140a0e'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+    texto(NOME[q].toUpperCase(), 10, 12, 14, '#ffd23f', 'left');
+    texto(BIO[q], 10, 27, 7, '#e8dcc4', 'left');
+    // lista
+    itens.forEach(function (m, i) {
+      var y = 38 + i * 21, on = i === esc.mov;
+      g.fillStyle = '#1a0a10'; g.fillRect(7, y - 1, 140, 20);
+      g.fillStyle = on ? '#c0306a' : (m.mov === 'final' ? '#4a1a20' : '#2a1218'); g.fillRect(8, y, 138, 18);
+      if (on) { g.fillStyle = '#e0457b'; g.fillRect(8, y, 138, 1); g.fillStyle = '#ffd23f'; g.fillRect(8, y, 2, 18); }
+      A.texto(g, m.nome, 14, y + 6, 8, on ? '#fff4dc' : '#e8dcc4', '#1a0a10', 'left');
+      A.texto(g, m.cmd, 14, y + 14, 6, on ? '#ffd23f' : '#8ac8c0', '#1a0a10', 'left');
+      (function (k) { botoesTela.push({ x: 8, y: y, w: 138, h: 18, f: function () { esc.mov = k; esc.t0 = T; } }); })(i);
+    });
+    // prévia animada
+    var px = 156, py = 38, pw = 220, ph = 124;
+    desenhaPrevia(q, it, T - esc.t0);
+    g.fillStyle = '#1a0a10'; g.fillRect(px - 2, py - 2, pw + 4, ph + 4); g.fillStyle = '#c89a3a'; g.fillRect(px - 1, py - 1, pw + 2, ph + 2);
+    var sx = it.mov === 'final' ? 0 : 60, sw = it.mov === 'final' ? W : 264, sh = sw * ph / pw;
+    g.drawImage(prev, sx, H - sh, sw, sh, px, py, pw, ph);
+    // descrição e comando
+    texto(it.cmd.toUpperCase(), px, py + ph + 9, 8, '#ffd23f', 'left');
+    quebra(it.desc, pw, 7).slice(0, 2).forEach(function (l, i) { texto(l, px, py + ph + 19 + i * 9, 7, '#e8dcc4', 'left'); });
+    botao('VOLTAR', 8, 192, 70, 20, function () { vai('escolha'); });
+    botao('LUTAR!', 290, 192, 86, 20, function () {
       var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
       novaLuta(Q[esc.sel], sorteia(outros), esc.dif); vai('vs');
     }, true);
@@ -536,7 +640,7 @@
   var ultimo = performance.now();
   function quadro(agora) {
     var dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
-    if (!pausado) {
+    if (!pausado && !(window.JOGO && window.JOGO.congela)) {
       T += dt; eT += dt;
       if (estado === 'luta' && !pausaMenu) atualizaLuta(dt);
     }
@@ -545,6 +649,7 @@
     if (estado === 'titulo') desenhaTitulo();
     else if (estado === 'escolha') desenhaEscolha();
     else if (estado === 'vs') desenhaVs();
+    else if (estado === 'golpes') desenhaGolpes();
     else if (estado === 'luta') desenhaLuta();
     g.restore();
     if (estado === 'luta' && luta) {
@@ -555,5 +660,5 @@
   }
   confere();
   requestAnimationFrame(quadro);
-  window.JOGO = { estado: function () { return estado; }, luta: function () { return luta; }, entJ: function () { return entJ; }, vai: vai, novaLuta: novaLuta, esc: esc };
+  window.JOGO = { passo: function (dt) { T += dt; atualizaLuta(dt); }, desenha: function () { botoesTela = []; desenhaLuta(); }, comeca: comeca, estado: function () { return estado; }, luta: function () { return luta; }, entJ: function () { return entJ; }, vai: vai, novaLuta: novaLuta, esc: esc };
 })();

@@ -2,7 +2,7 @@ window.ARTE = (function () {
 // Tinta & Lata: arte em pixel desenhada por código, com volume e luz. Corpo de função: devolve as peças no fim.
 var W = 384, H = 216, CHAO = 200;
 // jogo: VIT é quem apanha nos golpes finais; ESP avisa que o golpe está espelhado, para os textos não saírem ao contrário
-var VIT = null, ESP = false;
+var VIT = null, ESP = false, ALVO = 0;
 var BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 var cores = {};
 function C(h) { if (cores[h]) return cores[h]; var n = parseInt(h.slice(1), 16); return (cores[h] = (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0); }
@@ -770,8 +770,11 @@ function rastro(g, x0, y0, x1, y1, k) {
 function glitch(g, x, y, sem) {
   for (var i = 0; i < 6; i++) {
     var yb = Math.round(y - 120 + H2(i, sem) * 116), h = 3 + Math.floor(H2(i + 9, sem) * 7), dx = Math.round((H2(i + 3, sem) - 0.5) * 16);
-    g.drawImage(g.canvas, x - 45, yb, 90, h, x - 45 + dx, yb, 90, h);
-    g.fillStyle = i % 2 ? 'rgba(61,220,132,0.35)' : 'rgba(224,69,123,0.3)'; g.fillRect(x - 30 + dx, yb, 60, 1);
+    var m = g.getTransform(), sx = Math.round(m.a < 0 ? m.a * (x + 45) + m.e : m.a * (x - 45) + m.e), sy = Math.round(m.d * yb + m.f), sw = Math.round(90 * Math.abs(m.a)), sh = Math.max(1, Math.round(h * m.d));
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(g.canvas, sx, sy, sw, sh, sx + dx, sy, sw, sh);
+    g.fillStyle = i % 2 ? 'rgba(61,220,132,0.35)' : 'rgba(224,69,123,0.3)'; g.fillRect(sx + 15 + dx, sy, sw - 30, 1);
+    g.restore();
   }
 }
 var MOV = { kaue: { soco: 0.5, chute: 0.7, defesa: 1.0, lata: 1.3, gole: 1.5, gancho: 0.8 }, veio: { pincelada: 0.5, chute: 0.7, defesa: 1.0, respingo: 1.1, moldura: 1.6, borrao: 1.8 }, yuri: { soco: 0.5, chute: 0.7, defesa: 1.0, binario: 1.2, ctrlz: 1.3, monitor: 1.4 }, sirlei: { soco: 0.6, chute: 0.7, defesa: 1.0, pinscher: 1.1, pitbull: 1.3, buldogue: 1.6 }, mona: { soco: 0.5, chute: 0.7, defesa: 1.0, suspiro: 1.3, rebolada: 1.0, romance: 2.1 }, ricari: { lixa: 0.5, chute: 0.7, defesa: 1.0, esmalte: 1.2, alicate: 0.7, critica: 2.4 }, fran: { violao: 0.7, chute: 0.7, defesa: 1.0, tatuagem: 2.6, violada: 0.9, mosh: 1.2 } };
@@ -887,13 +890,13 @@ function golpe(g, quem, mov, tt, t, X, Y, pe) {
     if (mov === 'romance') { if (tt < 1.1) p.le = true; else p.pose = pulso(tt, 1.1, 0.9) > 0.5 ? 1 : pulso(tt, 1.1, 0.9) * 2; }
   }
   sombra(g, X, Y + 1, 18);
-  if (quem === 'veio' && mov === 'borrao') poca(g, X + 58, Y + 2, tt < 1.8 ? (tt - 0.25) * 1.4 : 0);
+  if (quem === 'veio' && mov === 'borrao') poca(g, X + (ALVO || 58), Y + 2, tt < 1.8 ? (tt - 0.25) * 1.4 : 0);
   var caes = quem === 'sirlei' ? { pinscher: [X - 24, 0], buldogue: [X + 22, 0], pitbull: [X + 38, 0] } : null;
   if (caes && caes[mov] && tt < (MOV.sirlei[mov] || 0)) {
     var c0 = caes[mov], u = Math.max(0, tt - 0.15), d = mov === 'pinscher' ? u * 260 : mov === 'buldogue' ? u * 90 : u * 170;
     caes[mov] = [c0[0] + d, 0, true, mov === 'pitbull' && u > 0.25 && u < 0.75];
   }
-  if (caes) ['pinscher', 'pitbull'].forEach(function (c) { var q = caes[c]; if (q[0] < 200 && !q[2]) { sombra(g, q[0], Y + 1, 8); cachorro(g, c, q[0], Y + (q[3] ? -10 : 0), false, t, q[2], q[3]); } });
+  if (caes) ['pinscher', 'pitbull'].forEach(function (c) { var q = caes[c]; if (q[0] < X + 260 && !q[2]) { sombra(g, q[0], Y + 1, 8); cachorro(g, c, q[0], Y + (q[3] ? -10 : 0), false, t, q[2], q[3]); } });
   if (mov === 'ctrlz' && tt < 1.3) {
     var fase = tt < 0.35 ? 0 : tt < 0.6 ? 1 : 2, XZ = fase === 2 ? X + 96 : X;
     if (fase === 0) { lutador(g, quem, Math.round(X) + (Math.floor(tt * 30) % 2 ? 2 : 0), Y, false, p, tt > 0.25 && Math.floor(tt * 40) % 3 === 0 ? 0.5 : 0); glitch(g, Math.round(X), Y, Math.floor(tt * 24)); }
@@ -905,19 +908,19 @@ function golpe(g, quem, mov, tt, t, X, Y, pe) {
     if (ativo) { var d0 = desloc(mov, tt); [0.12, 0.06].forEach(function (dt, i) { var d1 = desloc(mov, tt - dt); g.save(); g.globalAlpha = 0.18 + i * 0.12; lutador(g, quem, Math.round(X - d0[0] + d1[0]), Y - d0[1] + d1[1], mov === 'rebolada', p, 0.6); g.restore(); }); }
     lutador(g, quem, Math.round(X), Y, mov === 'rebolada' && tt > 0.1 && tt < 0.85, p, p.flash || 0);
   }
-  if (caes) { var q2 = caes.buldogue; if (q2[0] < 210) { sombra(g, q2[0], Y + 2, 9); cachorro(g, 'buldogue', q2[0], Y + 1, false, t, q2[2]); } ['pinscher', 'pitbull'].forEach(function (c) { var q = caes[c]; if (q[2] && q[0] < 200) { sombra(g, q[0], Y + 1, 8); cachorro(g, c, q[0], Y + (q[3] ? -10 : 0), false, t, true, q[3]); } }); }
+  if (caes) { var q2 = caes.buldogue; if (q2[0] < X + 270) { sombra(g, q2[0], Y + 2, 9); cachorro(g, 'buldogue', q2[0], Y + 1, false, t, q2[2]); } ['pinscher', 'pitbull'].forEach(function (c) { var q = caes[c]; if (q[2] && q[0] < X + 260) { sombra(g, q[0], Y + 1, 8); cachorro(g, c, q[0], Y + (q[3] ? -10 : 0), false, t, true, q[3]); } }); }
   if (mov === 'romance' && tt < 2.1) for (var h = 0; h < 5; h++) { var hy = (tt * 30 + h * 13) % 50; coracao(g, X - 20 + h * 12 + (tt > 1.1 ? 20 : 0), Y - 110 - hy, h % 2 ? '#e0457b' : '#ff8fb8'); }
   if (quem === 'kaue' && mov === 'lata' && tt > 0.25 && tt < 1.3) { var q = (tt - 0.25) / 0.6; lata(g, X + 50 + q * 150, Y - 100 + q * q * 30, q * 9); }
   if (quem === 'veio' && mov === 'respingo' && tt > 0.3 && tt < 1.1) { var rx = X + 40 + (tt - 0.3) * 200; for (var gt = 1; gt < 6; gt++) { g.fillStyle = gt % 2 ? '#3d7bd8' : '#e0457b'; g.fillRect(Math.round(rx - gt * 8), Math.round(Y - 71 + gt * gt * 0.6), 2, 2); } respingo(g, rx, Y - 72, t); }
   if (quem === 'yuri' && mov === 'binario' && tt < 1.2) binario(g, X + 42, Y - 86, Math.max(0, tt - 0.1), 3);
   if (quem === 'yuri' && mov === 'monitor' && tt > 0.3 && tt < 1.4) { var mq = (tt - 0.3) / 0.6; monitorVoa(g, X + 10 + mq * 190, Y - 126 + mq * 30 + mq * mq * 20, mq * 7); }
-  if (quem === 'veio' && mov === 'moldura' && tt > 0.3) moldura(g, X + 92, Y + 5, Math.min(1, (tt - 0.3) * 2));
+  if (quem === 'veio' && mov === 'moldura' && tt > 0.3) moldura(g, X + (ALVO || 92), Y + 5, Math.min(1, (tt - 0.3) * 2));
   if (mov === 'esmalte' && tt > 0.35 && tt < 1.2) { var eq = (tt - 0.35) / 0.6; esmalteVoa(g, X + 32 + eq * 160, Y - 80 + eq * eq * 40, eq * 10); g.fillStyle = '#e0457b'; for (var d2 = 1; d2 < 5; d2++) g.fillRect(Math.round(X + 32 + eq * 160 - d2 * 7), Math.round(Y - 78 + eq * eq * 40 + d2), 2, 1); }
   if (mov === 'critica' && tt < 2.4) {
     if (tt > 0.15) balao(g, X + 12, Y - 122, tt < 1.1 ? 'Que unha é essa?' : 'Cutícula horrível...');
-    if (tt > 0.9) { var nq = Math.min(1, (tt - 0.9) * 3); nuvemTriste(g, X + 110, Y - 104 + (1 - nq) * 10, t); }
-    if (tt > 1.3) { unhaQuebrada(g, X + 106, Y - 80 + Math.min(20, (tt - 1.3) * 30)); }
-    if (tt > 1.5) texto(g, 'DANO PSICOLÓGICO', X + 82, Y - 30, 8, '#c9a8f0', '#1a0f14');
+    if (tt > 0.9) { var nq = Math.min(1, (tt - 0.9) * 3); nuvemTriste(g, X + (ALVO || 110), Y - 104 + (1 - nq) * 10, t); }
+    if (tt > 1.3) { unhaQuebrada(g, X + (ALVO ? ALVO - 4 : 106), Y - 80 + Math.min(20, (tt - 1.3) * 30)); }
+    if (tt > 1.5) texto(g, 'DANO PSICOLÓGICO', X + (ALVO || 82), Y - 30, 8, '#c9a8f0', '#1a0f14');
   }
   if (mov === 'defesa' && tt < 1.0) { escudo(g, X + 30, Y - 80, Math.min(1, tt * 4) * (1 - Math.max(0, tt - 0.7) / 0.3)); if (tt > 0.3 && tt < 0.45) faisca(g, X + 36, Y - 84, (tt - 0.3) / 0.15); if (tt > 0.3 && tt < 0.9) texto(g, 'BLOQUEOU', X + 30, Y - 128, 10, '#a8e4ff', '#1a0f14'); }
   if (mov === 'suspiro' && tt > 0.25 && tt < 1.3) { var sq = (tt - 0.25) / 0.9, sx = X + 30 + sq * 150, sy = Y - 96 + Math.sin(sq * 12) * 4; g.save(); g.globalAlpha = 0.35; coracao(g, sx - 12, sy - 4, '#ff8fb8', 2); g.restore(); coracao(g, sx - 4, sy - 6, '#e0457b', 3); }
@@ -930,7 +933,7 @@ function golpe(g, quem, mov, tt, t, X, Y, pe) {
   }
   if (mov === 'tatuagem' && tt < 2.6) {
     if (tt < 1.6) { g.font = 'bold 8px Barlow, sans-serif'; g.fillStyle = '#c9ccd1'; g.fillText(Math.floor(tt * 12) % 2 ? 'bzzz' : 'bzz', X + 44 + (Math.floor(tt * 30) % 2), Y - 86); }
-    if (tt > 0.3) tattoo(g, X + 82, Y - 92, Math.min(1, (tt - 0.3) / 1.2), t);
+    if (tt > 0.3) tattoo(g, X + (ALVO ? ALVO + 22 : 82), Y - (ALVO ? 150 : 92), Math.min(1, (tt - 0.3) / 1.2), t);
   }
 }
 
@@ -1395,7 +1398,7 @@ function finalMona(g, fundo, t) {
   var tombo = fase === 2 ? Math.min(1, (t - 5.4) / 0.5) : 0;
   if (fase === 2) hits = 3 + (t > 4.6 ? 1 : 0) + (t > 5.4 ? 1 : 0);
   sombra(g, yx, CHAO + 1, 20);
-  if (fase === 2 && t > 5.4) rodado(g, 'yuri', yx + 10 + tombo * 30, CHAO - 4, -1.45 * tombo, true, { t: t, hit: 1 });
+  if (fase === 2 && t > 5.4) rodado(g, VIT || 'yuri', yx + 10 + tombo * 30, CHAO - 4, -1.45 * tombo, true, { t: t, hit: 1 });
   else lutador(g, VIT || 'yuri', yx + (fase ? Math.round(Math.sin(t * 40)) : 0), CHAO, true, { t: t, hit: fase && (fase === 2 || hits > 0) ? 1 : 0, parado: fase === 0 });
   if (fase < 2) { sombra(g, mx, CHAO + 1, 18); lutador(g, 'mona', Math.round(mx), ym, flipM, pm, fase === 1 && ((t - 0.9) % 1.1) < 0.12 ? 0.6 : 0); }
   else if (t < 5.4) { var giro = Math.min(1, (t - 4.2) / 0.6); rodado(g, 'mona', yx - 2, CHAO - 112 + giro * 4, Math.PI * (giro < 1 ? giro * 2 : 1) + Math.sin(t * 30) * 0.05, false, { t: t, pose: 1 }); txt = 'CHAVE DE COXA!'; }
@@ -1416,7 +1419,7 @@ function finalRicari(g, fundo, t) {
   if (batendo) hits = Math.floor((t - 3.7) / 0.18) + 1; if (t >= 6.0) hits = 13;
   sombra(g, kx, CHAO + 1, 20);
   var encolhe = t > 6.0 ? Math.min(1, (t - 6.0) / 0.4) : 0;
-  if (encolhe) rodado(g, 'kaue', kx + 4, CHAO, 0, true, { t: t, hit: 1 }, 0);
+  if (encolhe) rodado(g, VIT || 'kaue', kx + 4, CHAO, 0, true, { t: t, hit: 1 }, 0);
   else lutador(g, VIT || 'kaue', kx + (batendo ? Math.round(Math.sin(t * 50)) : 0), CHAO, true, { t: t, hit: batendo ? 1 : 0, parado: !batendo });
   sombra(g, rx, CHAO + 1, 16); lutador(g, 'ricari', rx, CHAO, false, { t: t, parado: true, critica: t < 1.2 });
   if (t > 0.6) { sombra(g, ix, CHAO + 1, 9); lutador(g, 'isa', Math.round(ix), CHAO, false, { t: t, anda: t < 1.6, chora: chora, parado: !chora }); }
@@ -1445,7 +1448,7 @@ function finalFran(g, fundo, t) {
   if (pose >= 0) hits = Math.min(3, pose + 1) + (t > 4.45 ? 1 : 0);
   var pk = { t: t, parado: pose < 0 };
   if (pose === 0) pk.soco = 0.6; if (pose === 1) pk.gancho = 0.5; if (pose === 2) pk.chute = 0.5;
-  if (voa) { sombra(g, kx + voa * 60, CHAO + 1, 20 - voa * 10); rodado(g, 'kaue', kx + voa * 90, CHAO - Math.sin(voa * Math.PI) * 60, voa * 4, true, { t: t, hit: 1 }); }
+  if (voa) { sombra(g, kx + voa * 60, CHAO + 1, 20 - voa * 10); rodado(g, VIT || 'kaue', kx + voa * 90, CHAO - Math.sin(voa * Math.PI) * 60, voa * 4, true, { t: t, hit: 1 }); }
   else { sombra(g, kx, CHAO + 1, 20); lutador(g, VIT || 'kaue', kx, CHAO, true, pk); }
   var fxx = t > 4.0 && t < 4.6 ? lerp(fx, kx - 54, Math.min(1, (t - 4.0) / 0.2)) : t >= 4.6 ? kx - 54 : fx;
   sombra(g, fxx, CHAO + 1, 18); lutador(g, 'fran', Math.round(fxx), CHAO, false, { t: t, parado: !(t > 4.0 && t < 4.8), soco: t > 4.1 && t < 4.8 ? Math.min(1, (t - 4.1) / 0.15) : 0 });
@@ -1589,5 +1592,5 @@ function capa(g, fundo, t) {
   g.restore();
 }
 
-return { golpe: golpe, IMP: IMP, desloc: desloc, texto: texto, impacto: impacto, faisca: faisca, escudo: escudo, estrelas: estrelas, pow: pow, coracao: coracao, vit: function (q) { VIT = q; }, esp: function (b) { ESP = b; }, MOV: MOV, FIM_K: FIM_K, FIM_V: FIM_V, vitrine: vitrine, finalKaue: finalKaue, finalVeio: finalVeio, FIM_S: FIM_S, FIM_M: FIM_M, FIM_R: FIM_R, FIM_F: FIM_F, finalSirlei: finalSirlei, finalMona: finalMona, finalRicari: finalRicari, finalFran: finalFran, FIM_Y: FIM_Y, finalYuri: finalYuri, capa: capa, CENARIOS: { veio: palco, ricari: salaoUnhas, yuri: laboratorio, kaue: lojaBebidas, mona: biblioteca, sirlei: jardim, fran: showRock }, vinheta: vinheta, W: W, H: H, Spr: Spr, kaue: kaue, veio: veio, lutador: lutador, palco: palco, luz: luz, sombra: sombra, cena: cena, painel: painel };
+return { golpe: golpe, IMP: IMP, desloc: desloc, texto: texto, impacto: impacto, faisca: faisca, escudo: escudo, estrelas: estrelas, pow: pow, coracao: coracao, vit: function (q) { VIT = q; }, alvo: function (d) { ALVO = d; }, esp: function (b) { ESP = b; }, MOV: MOV, FIM_K: FIM_K, FIM_V: FIM_V, vitrine: vitrine, finalKaue: finalKaue, finalVeio: finalVeio, FIM_S: FIM_S, FIM_M: FIM_M, FIM_R: FIM_R, FIM_F: FIM_F, finalSirlei: finalSirlei, finalMona: finalMona, finalRicari: finalRicari, finalFran: finalFran, FIM_Y: FIM_Y, finalYuri: finalYuri, capa: capa, CENARIOS: { veio: palco, ricari: salaoUnhas, yuri: laboratorio, kaue: lojaBebidas, mona: biblioteca, sirlei: jardim, fran: showRock }, vinheta: vinheta, W: W, H: H, Spr: Spr, kaue: kaue, veio: veio, lutador: lutador, palco: palco, luz: luz, sombra: sombra, cena: cena, painel: painel };
 })();
