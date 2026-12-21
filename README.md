@@ -13,6 +13,8 @@ Abra a página no navegador do celular, deite o aparelho e toque na tela. O jogo
 
 O mouse não funciona no jogo: é só toque no celular ou teclado (com `?pc` no endereço). Teclado: setas andam, Z soco, X chute, C defesa, V especial, B final, Esc pausa. Nos menus: setas escolhem, D troca a dificuldade, Enter confirma, G abre os golpes, Esc volta.
 
+Antes da luta: escolha o seu lutador (P1), depois o da máquina (CPU) e depois o mapa, numa tela de fliperama com o rosto de cada um. Toque duas vezes no rosto para escolher; o quadro "?" sorteia.
+
 Melhor de 3 rounds de 99 segundos, com 3 dificuldades. No menu, toque de novo no lutador escolhido (ou em GOLPES) para ver a lista de golpes com animação, descrição e comando.
 
 No iPhone o Safari não deixa sites entrarem em tela cheia. Use "Adicionar à Tela de Início" e abra pelo ícone.

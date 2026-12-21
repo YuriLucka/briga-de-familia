@@ -113,7 +113,7 @@
 
   // ---------- estado geral
   var estado = 'titulo', T = 0, eT = 0, botoesTela = [];
-  var esc = { sel: 0, dif: 1 };
+  var esc = { sel: 0, dif: 1, fase: 'p1', p1: 0, cpu: 1, mapa: 0, ale: false };
   var luta = null, pausado = false, pausaMenu = false;
 
   // ---------- entrada
@@ -171,7 +171,7 @@
       if (k === 'ArrowLeft') c = (c + n - 1) % n; else if (k === 'ArrowRight') c = (c + 1) % n;
       else if (k === 'ArrowUp' || k === 'ArrowDown') c = (c + cols) % (cols * 2) < n ? (c + cols) % (cols * 2) : c;
       else if (k === 'd') esc.dif = (esc.dif + 1) % 3; else if (k === '1' || k === '2' || k === '3') esc.dif = +k - 1;
-      else if ((k === 'g' || k === 'x') && !esc.ale) abreGolpes(); else if (ok) comecaLuta();
+      else if ((k === 'g' || k === 'x') && !esc.ale) abreGolpes(); else if (k === 'Escape' || k === 'Backspace') voltaEscolha(); else if (ok) { confirma(); return true; }
       if (c === Q.length) esc.ale = true; else { esc.sel = c; esc.ale = false; }
       return true;
     }
@@ -179,6 +179,13 @@
       var n = listaGolpes(Q[esc.sel]).length;
       if (k === 'ArrowUp') { esc.mov = (esc.mov + n - 1) % n; esc.t0 = T; } else if (k === 'ArrowDown') { esc.mov = (esc.mov + 1) % n; esc.t0 = T; }
       else if (k === 'ArrowLeft' || k === 'ArrowRight') { esc.sel = (esc.sel + (k === 'ArrowLeft' ? Q.length - 1 : 1)) % Q.length; esc.mov = 0; esc.t0 = T; }
+      else if (k === 'Escape' || k === 'Backspace' || k === 'x') vai('escolha'); else if (ok) { vai('escolha'); confirma(); }
+      return true;
+    }
+    if (estado === 'mapa') {
+      var nm = Q.length + 1;
+      if (k === 'ArrowLeft') esc.mapa = (esc.mapa + nm - 1) % nm; else if (k === 'ArrowRight') esc.mapa = (esc.mapa + 1) % nm;
+      else if (k === 'ArrowUp' || k === 'ArrowDown') esc.mapa = (esc.mapa + 4) % 8 < nm ? (esc.mapa + 4) % 8 : esc.mapa;
       else if (k === 'Escape' || k === 'Backspace' || k === 'x') vai('escolha'); else if (ok) comecaLuta();
       return true;
     }
@@ -247,6 +254,7 @@
 
   function som(n) { if (window.SOM) SOM.toca(n); }
   function vai(e) { foco = 0;
+    if (e === 'escolha' && estado !== 'golpes' && estado !== 'mapa') { esc.fase = 'p1'; esc.ale = false; esc.sel = esc.p1; }
     if (window.SOM) { if (e !== estado && e !== 'luta' && estado !== 'titulo') som(e === 'escolha' && (estado === 'golpes' || estado === 'luta') ? 'volta' : 'ok'); SOM.musica(e === 'luta' ? 'luta' : 'menu'); }
     estado = e; eT = 0; controles.hidden = e !== 'luta'; confere();
   }
@@ -261,8 +269,8 @@
     f.mov = mov; f.tt = 0; f.acertou = false; f.x0 = f.x; f.alc = 9999; f.bloq = false; }
   function limites(f) { f.x = Math.max(22, Math.min(W - 22, f.x)); }
 
-  function novaLuta(qj, qc, dif) {
-    luta = { j: novoLutador(qj, 120, 1), c: novoLutador(qc, 264, -1), dif: dif, round: 1, tempo: 99, fase: 'intro', fT: 0, fx: [], pt: [], clarao: 0, treme: 0, para: 0, lento: 0, fin: null, ia: { t: 0.6, bloq: 0, anda: 0 }, msg: '', vencedor: null, combo: 0, comboT: 0 };
+  function novaLuta(qj, qc, dif, mapa) {
+    luta = { mapa: mapa || qc, j: novoLutador(qj, 120, 1), c: novoLutador(qc, 264, -1), dif: dif, round: 1, tempo: 99, fase: 'intro', fT: 0, fx: [], pt: [], clarao: 0, treme: 0, para: 0, lento: 0, fin: null, ia: { t: 0.6, bloq: 0, anda: 0 }, msg: '', vencedor: null, combo: 0, comboT: 0 };
     entJ = novaEntrada(); entC = novaEntrada();
   }
   function novoRound() {
@@ -581,13 +589,13 @@
   function desenhaLuta() {
     var L = luta;
     if (L.fase === 'final') {
-      A.vit(L.fin.o.q); FIM[L.fin.f.q][0](g, fundo(L.c.q), L.fin.t); A.vit(null);
+      A.vit(L.fin.o.q); FIM[L.fin.f.q][0](g, fundo(L.mapa), L.fin.t); A.vit(null);
       if (L.fin.t < 1.2) { texto('GOLPE FINAL', 192, 40, 16, '#ff7a2f'); texto(NOME[L.fin.f.q].toUpperCase(), 192, 58, 9, '#fff4dc'); }
       return;
     }
     var tr = L.treme > 0 ? Math.round(Math.sin(T * 80) * 2) : 0;
     g.save(); g.translate(tr, 0);
-    g.drawImage(fundo(L.c.q), 0, 0);
+    g.drawImage(fundo(L.mapa), 0, 0);
     var a = L.j, b = L.c;
     var primeiro = a.mov && !b.mov ? b : a, segundo = primeiro === a ? b : a;
     desenhaLutador(primeiro); desenhaLutador(segundo);
@@ -619,7 +627,7 @@
       texto(ganhou ? 'VOCÊ VENCEU!' : 'VOCÊ PERDEU', 192, 70, 24, ganhou ? '#ffd23f' : '#e0402f');
       corpo(NOME[(ganhou ? L.j : L.c).q] + ' ganhou a briga de família', 192, 94, 10, '#fff4dc');
       if (L.fT > 0.8) {
-        botao('REVANCHE', 96, 124, 88, 24, function () { novaLuta(L.j.q, L.c.q, L.dif); vai('luta'); }, true);
+        botao('REVANCHE', 96, 124, 88, 24, function () { novaLuta(L.j.q, L.c.q, L.dif, L.mapa); vai('luta'); }, true);
         botao('TROCAR LUTADOR', 200, 124, 100, 24, function () { vai('escolha'); });
       }
     }
@@ -642,10 +650,21 @@
       if (!TOQUE && i === foco) { g.fillStyle = '#fff4dc'; g.fillRect(x - 3, y - 3, w + 6, 2); g.fillRect(x - 3, y + h + 1, w + 6, 2); g.fillRect(x - 3, y - 3, 2, h + 6); g.fillRect(x + w + 1, y - 3, 2, h + 6); }
     }
   }
+  // P1 escolhe, depois escolhe a máquina, depois o mapa
+  function confirma() {
+    if (esc.fase === 'p1') {
+      if (esc.ale) esc.sel = Math.random() * Q.length | 0;
+      esc.p1 = esc.sel; esc.ale = false; esc.fase = 'cpu'; esc.sel = (esc.p1 + 1) % Q.length; som('ok');
+      return;
+    }
+    if (esc.ale) { var outros = []; for (var i = 0; i < Q.length; i++) if (i !== esc.p1) outros.push(i); esc.sel = sorteia(outros); }
+    if (esc.sel === esc.p1) return;
+    esc.cpu = esc.sel; esc.ale = false; esc.mapa = esc.cpu; esc.t0 = T; vai('mapa');
+  }
+  function voltaEscolha() { if (esc.fase === 'cpu') { esc.fase = 'p1'; esc.sel = esc.p1; esc.ale = false; som('volta'); } }
   function comecaLuta() {
-    if (esc.ale) { esc.sel = Math.random() * Q.length | 0; esc.ale = false; }
-    var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
-    novaLuta(Q[esc.sel], sorteia(outros), esc.dif); vai('vs');
+    var m = esc.mapa === Q.length ? (Math.random() * Q.length | 0) : esc.mapa;
+    novaLuta(Q[esc.p1], Q[esc.cpu], esc.dif, Q[m]); vai('vs');
   }
 
   function desenhaTitulo() {
@@ -655,7 +674,7 @@
   // ---------- escolha de lutador: grade de quadrados com o rosto de cada um, o escolhido grande ao lado
   var COR_Q = { kaue: '#e06e17', veio: '#3a948a', yuri: '#3ddc84', sirlei: '#e0457b', mona: '#c0306a', ricari: '#ff8fb8', fran: '#8c4ead' };
   var AJ_ROSTO = { ricari: [6, -3], fran: [5, -4], sirlei: [6, 2], veio: [4, 0], yuri: [3, 0] };
-  var GRADE = { x: 198, y: 50, lado: 40, vao: 4, cols: 4 };
+  var GRADE = { x: 107, y: 36, lado: 40, vao: 4, cols: 4 };
   function quadroGrade(k) { return { x: GRADE.x + (k % GRADE.cols) * (GRADE.lado + GRADE.vao), y: GRADE.y + (k / GRADE.cols | 0) * (GRADE.lado + GRADE.vao) }; }
   function rosto(q, x, y, lado, apagado) {
     var r = g.createLinearGradient(0, y, 0, y + lado); r.addColorStop(0, COR_Q[q]); r.addColorStop(1, '#1a0a10');
@@ -667,59 +686,90 @@
     g.restore();
     if (apagado) { g.fillStyle = 'rgba(20,8,14,0.38)'; g.fillRect(x, y, lado, lado); }
   }
+  function fliperama(titulo, cor) {
+    // fundo de fliperama: gradiente, grade em perspectiva no chão e linhas de varredura
+    var r = g.createLinearGradient(0, 0, 0, H); r.addColorStop(0, '#120614'); r.addColorStop(0.55, '#2a0c2a'); r.addColorStop(1, '#0a0410'); g.fillStyle = r; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(224,69,123,0.35)'; g.lineWidth = 1; g.beginPath();
+    for (var i = -12; i <= 12; i++) { g.moveTo(192 + i * 8, 140); g.lineTo(192 + i * 60, H); }
+    for (var k = 0; k < 7; k++) { var yy = 140 + Math.pow(k / 6, 1.8) * 76 + ((T * 12) % 1) * (k / 6) * 6; g.moveTo(0, yy); g.lineTo(W, yy); }
+    g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.18)'; for (var y = 0; y < H; y += 2) g.fillRect(0, y, W, 1);
+    g.fillStyle = '#1a0a10'; g.fillRect(0, 0, W, 22); g.fillStyle = cor; g.fillRect(0, 22, W, 1);
+    texto(titulo, 192, 11, 13, (T * 3 | 0) % 2 ? '#ffd23f' : '#fff4dc');
+  }
+  function lutadorGrande(q, x, flip, rotulo, cor, travado) {
+    var rg = g.createRadialGradient(x, 130, 6, x, 130, 70); rg.addColorStop(0, (q ? COR_Q[q] : '#888888') + '55'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - 80, 40, 160, 150);
+    A.sombra(g, x, 181, 20);
+    if (q) A.lutador(g, q, x, 180, flip, { t: T + (flip ? 1 : 0), parado: true });
+    else { g.save(); g.filter = 'brightness(0)'; g.globalAlpha = 0.8; A.lutador(g, Q[(T * 3 | 0) % Q.length], x, 180, flip, { t: T, parado: true }); g.restore(); texto('?', x, 118, 30, cor); }
+    g.fillStyle = cor; g.fillRect(x - 46, 28, 30, 9); texto(rotulo, x - 31, 33, 7, '#fff4dc');
+    texto(q ? NOME[q].toUpperCase() : '???', x, 190, 11, travado ? '#ffd23f' : '#fff4dc');
+    if (travado) texto('PRONTO', x, 44, 8, '#3ddcc8');
+  }
   function desenhaEscolha() {
-    var q = Q[esc.sel], ale = !!esc.ale;
-    g.drawImage(fundo(q), 0, 0);
-    g.fillStyle = 'rgba(20,8,14,0.66)'; g.fillRect(0, 0, W, H);
-    var lz = g.createLinearGradient(0, 0, 200, 0); lz.addColorStop(0, 'rgba(20,8,14,0.5)'); lz.addColorStop(1, 'rgba(20,8,14,0)'); g.fillStyle = lz; g.fillRect(0, 0, 200, H);
-    texto('ESCOLHA SEU LUTADOR', 192, 12, 13, '#ffd23f');
-    // lutador escolhido, grande, com nome e jeito de ser
-    var luzX = 96, rg = g.createRadialGradient(luzX, 130, 6, luzX, 130, 80); rg.addColorStop(0, ale ? 'rgba(255,255,255,0.12)' : COR_Q[q] + '66'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 40, 200, 150);
-    A.sombra(g, luzX, 185, 22);
-    if (ale) {
-      g.save(); g.globalAlpha = 0.9; g.filter = 'brightness(0)'; A.lutador(g, Q[(T * 3 | 0) % Q.length], luzX, 184, false, { t: T, parado: true }); g.restore();
-      texto('?', luzX + 2, 120, 34, '#ffd23f');
-      texto('ALEATÓRIO', 10, 30, 14, '#ffd23f', 'left'); corpo('A máquina sorteia o seu lutador.', 10, 43, 8, '#f4ead6', 'left');
-    } else {
-      A.lutador(g, q, luzX, 184, false, { t: T, parado: true });
-      texto(NOME[q].toUpperCase(), 10, 30, 14, COR_Q[q] === '#8c4ead' ? '#c8a0ff' : COR_Q[q], 'left');
-      CORPO = true; var lin = quebra(BIO[q], 178, 8); CORPO = false;
-      lin.slice(0, 2).forEach(function (l, i) { corpo(l, 10, 43 + i * 9, 8, '#f4ead6', 'left'); });
-      botoesTela.push({ x: luzX - 40, y: 60, w: 80, h: 126, f: abreGolpes });
-    }
+    var cpu = esc.fase === 'cpu', ale = !!esc.ale, cur = ale ? null : Q[esc.sel];
+    fliperama(cpu ? 'ESCOLHA A MÁQUINA' : 'ESCOLHA SEU LUTADOR', cpu ? '#4fd1e8' : '#e0402f');
+    lutadorGrande(cpu ? Q[esc.p1] : cur, 52, false, 'P1', '#e0402f', cpu);
+    lutadorGrande(cpu ? cur : null, 332, true, 'CPU', '#2b7ad8', false);
     // grade de rostos; o último quadro sorteia
     for (var k = 0; k < Q.length + 1; k++) (function (k) {
-      var p = quadroGrade(k), L = GRADE.lado, on = ale ? k === Q.length : k === esc.sel && !ale;
+      var p = quadroGrade(k), L = GRADE.lado, on = ale ? k === Q.length : k === esc.sel, bloq = cpu && k === esc.p1;
       g.fillStyle = '#1a0a10'; g.fillRect(p.x - 2, p.y - 2, L + 4, L + 4);
       if (k < Q.length) rosto(Q[k], p.x, p.y, L, !on);
       else { var r2 = g.createLinearGradient(0, p.y, 0, p.y + L); r2.addColorStop(0, '#4a2440'); r2.addColorStop(1, '#1a0a10'); g.fillStyle = r2; g.fillRect(p.x, p.y, L, L); texto('?', p.x + L / 2, p.y + L / 2 - 2, 22, on ? '#ffd23f' : '#c8b8a0'); }
       g.fillStyle = 'rgba(20,8,14,0.75)'; g.fillRect(p.x, p.y + L - 9, L, 9);
       texto(k < Q.length ? NOME[Q[k]].toUpperCase() : 'SORTEIO', p.x + L / 2, p.y + L - 4, 7, on ? '#ffd23f' : '#e8dcc4');
+      if (k === esc.p1 && cpu) { g.fillStyle = '#e0402f'; g.fillRect(p.x, p.y, 13, 7); texto('P1', p.x + 6, p.y + 4, 6, '#fff4dc'); g.fillStyle = 'rgba(20,8,14,0.45)'; g.fillRect(p.x, p.y, L, L); }
       if (on) {
-        var pis = (T * 6 | 0) % 2 ? '#ffd23f' : '#fff4dc';
+        var cc = cpu ? '#4fd1e8' : '#e0402f', pis = (T * 6 | 0) % 2 ? cc : '#fff4dc';
         g.fillStyle = pis; g.fillRect(p.x - 3, p.y - 3, L + 6, 2); g.fillRect(p.x - 3, p.y + L + 1, L + 6, 2); g.fillRect(p.x - 3, p.y - 3, 2, L + 6); g.fillRect(p.x + L + 1, p.y - 3, 2, L + 6);
-        g.fillStyle = '#e0402f'; g.fillRect(p.x - 3, p.y - 9, 14, 7); texto('P1', p.x + 4, p.y - 5, 6, '#fff4dc');
+        g.fillStyle = cpu ? '#2b7ad8' : '#e0402f'; g.fillRect(p.x + L - 19, p.y, 19, 8); texto(cpu ? 'CPU' : 'P1', p.x + L - 9.5, p.y + 4, 6, '#fff4dc');
       }
       botoesTela.push({ x: p.x, y: p.y, w: L, h: L, f: function () {
-        if (k === Q.length) esc.ale = true;
-        else if (esc.sel === k && !esc.ale) abreGolpes(); else { esc.sel = k; esc.ale = false; }
+        if (bloq) return;
+        var era = k === Q.length ? esc.ale : esc.sel === k && !esc.ale;
+        if (k === Q.length) esc.ale = true; else { esc.sel = k; esc.ale = false; }
+        if (era) confirma();
       } });
     })(k);
-    // especiais do escolhido
-    var gy = GRADE.y + 2 * (GRADE.lado + GRADE.vao) + 4;
-    if (!ale) {
-      var ks = golpesDe(q), cmd = TOQUE ? ['Especial', 'Frente + Especial', 'Baixo + Especial'] : ['V', 'Frente + V', 'Baixo + V'];
-      for (var e = 0; e < 3; e++) { corpo(cmd[e] + ':', GRADE.x, gy + 4 + e * 9, 7, '#9fe0d6', 'left'); corpo(NOME_GOLPE[ks[3 + e]], GRADE.x + 62, gy + 4 + e * 9, 8, '#fff4dc', 'left'); }
-    }
-    corpo(TOQUE ? 'Toque de novo no rosto para ver os golpes' : 'Setas: lutador  ·  D: dificuldade  ·  G: golpes  ·  Enter: lutar', GRADE.x + 85, gy + 32, 7, '#ffd23f');
+    // jeito de ser de quem está no cursor
+    var gy = GRADE.y + 2 * (GRADE.lado + GRADE.vao) + 2;
+    var txt = ale ? 'A máquina sorteia.' : BIO[cur];
+    CORPO = true; var lin = quebra(txt, 170, 8); CORPO = false;
+    lin.slice(0, 2).forEach(function (l, i) { corpo(l, 192, gy + 4 + i * 9, 8, '#f4ead6'); });
+    corpo(TOQUE ? 'Toque duas vezes no rosto para escolher' : 'Setas: lutador  ·  Enter: escolher  ·  G: golpes  ·  D: dificuldade' + (cpu ? '  ·  Esc: voltar' : ''), 192, gy + 24, 7, '#ffd23f');
     for (var d = 0; d < 3; d++) (function (k) {
-      var bx = 6 + k * 62, on = esc.dif === k;
-      g.fillStyle = '#1a0a10'; g.fillRect(bx - 1, 191, 58, 20); g.fillStyle = on ? '#3ddcc8' : '#3a1a20'; g.fillRect(bx, 192, 56, 18);
-      if (on) A.texto(g, DIF[k].nome, bx + 28, 202, 10, '#1a0a10', null); else escreve(DIF[k].nome, bx + 28, 202, 10, '#e8dcc4', null);
-      botoesTela.push({ x: bx, y: 192, w: 56, h: 18, f: function () { esc.dif = k; } });
+      var bx = 109 + k * 56, on = esc.dif === k;
+      g.fillStyle = '#1a0a10'; g.fillRect(bx - 1, 197, 54, 16); g.fillStyle = on ? '#3ddcc8' : '#3a1a20'; g.fillRect(bx, 198, 52, 14);
+      if (on) A.texto(g, DIF[k].nome, bx + 26, 205, 9, '#1a0a10', null); else escreve(DIF[k].nome, bx + 26, 205, 9, '#e8dcc4', null);
+      botoesTela.push({ x: bx, y: 198, w: 52, h: 14, f: function () { esc.dif = k; } });
     })(d);
-    if (!ale) botao('GOLPES', 198, 189, 78, 22, abreGolpes);
-    botao('LUTAR!', 284, 189, 86, 22, comecaLuta, true);
+    if (cpu) botao('VOLTAR', 4, 196, 52, 18, voltaEscolha); else if (!ale) botao('GOLPES', 4, 196, 52, 18, abreGolpes);
+    if (!(cpu && !ale && esc.sel === esc.p1)) botao('ESCOLHER', 280, 196, 100, 18, confirma, true);
+  }
+  // ---------- escolha do mapa
+  var NOME_MAPA = { kaue: 'Loja de bebidas', veio: 'Ateliê do Véio', yuri: 'Laboratório do Yuri', sirlei: 'Quintal da Sirlei', mona: 'Biblioteca do Mona', ricari: 'Salão da Ricari', fran: 'Show da Fran' };
+  function desenhaMapa() {
+    fliperama('ESCOLHA O MAPA', '#ffd23f');
+    var m = esc.mapa, ale = m === Q.length, px = 96, py = 28, pw = 192, ph = 108;
+    g.fillStyle = '#1a0a10'; g.fillRect(px - 3, py - 3, pw + 6, ph + 6); g.fillStyle = '#c89a3a'; g.fillRect(px - 2, py - 2, pw + 4, ph + 4);
+    if (ale) { g.fillStyle = '#2a1030'; g.fillRect(px, py, pw, ph); g.globalAlpha = 0.35; g.drawImage(fundo(Q[(T * 4 | 0) % Q.length]), px, py, pw, ph); g.globalAlpha = 1; texto('?', 192, py + ph / 2, 36, '#ffd23f'); }
+    else g.drawImage(fundo(Q[m]), px, py, pw, ph);
+    g.fillStyle = 'rgba(20,8,14,0.75)'; g.fillRect(px, py + ph - 14, pw, 14);
+    texto(ale ? 'SORTEIO' : NOME_MAPA[Q[m]].toUpperCase(), 192, py + ph - 7, 9, '#ffd23f');
+    // quem vai lutar, pequenos nos cantos
+    A.lutador(g, Q[esc.p1], 46, 136, false, { t: T, parado: true }); A.lutador(g, Q[esc.cpu], 338, 136, true, { t: T + 1, parado: true });
+    texto('P1', 46, 142, 8, '#ff6a50'); texto('CPU', 338, 142, 8, '#4fd1e8');
+    for (var k = 0; k < Q.length + 1; k++) (function (k) {
+      var tw = 44, th = 25, tx = 192 - (4 * tw + 3 * 6) / 2 + (k % 4) * (tw + 6), ty = 146 + (k / 4 | 0) * (th + 4), on = k === m;
+      g.fillStyle = on ? ((T * 6 | 0) % 2 ? '#ffd23f' : '#fff4dc') : '#1a0a10'; g.fillRect(tx - 2, ty - 2, tw + 4, th + 4);
+      if (k < Q.length) { g.drawImage(fundo(Q[k]), tx, ty, tw, th); if (!on) { g.fillStyle = 'rgba(20,8,14,0.4)'; g.fillRect(tx, ty, tw, th); } }
+      else { g.fillStyle = '#4a2440'; g.fillRect(tx, ty, tw, th); texto('?', tx + tw / 2, ty + th / 2, 14, on ? '#ffd23f' : '#c8b8a0'); }
+      botoesTela.push({ x: tx, y: ty, w: tw, h: th, f: function () { if (esc.mapa === k) comecaLuta(); else esc.mapa = k; } });
+    })(k);
+    if (!TOQUE) corpo('Setas: mapa  ·  Enter: lutar  ·  Esc: voltar', 192, 208, 7, '#9fe0d6');
+    botao('VOLTAR', 4, 196, 52, 18, function () { vai('escolha'); });
+    botao('LUTAR!', 316, 196, 64, 18, comecaLuta, true);
   }
   // ---------- lista de golpes: cada golpe em animação, com descrição e comando
   var prev = document.createElement('canvas'); prev.width = W; prev.height = H; var pg = prev.getContext('2d'); pg.imageSmoothingEnabled = false;
@@ -778,15 +828,12 @@
     texto(it.cmd.toUpperCase(), px, py + ph + 9, 9, '#ffd23f', 'left');
     CORPO = true; var lin = quebra(it.desc, pw, 8); CORPO = false;
     lin.slice(0, 2).forEach(function (l, i) { corpo(l, px, py + ph + 20 + i * 10, 8, '#f4ead6', 'left'); });
-    if (!TOQUE) corpo('Setas: golpe e lutador  ·  Esc: voltar  ·  Enter: lutar', 184, 202, 7, '#9fe0d6');
+    if (!TOQUE) corpo('Setas: golpe e lutador  ·  Esc: voltar  ·  Enter: escolher', 184, 202, 7, '#9fe0d6');
     botao('VOLTAR', 8, 192, 70, 20, function () { vai('escolha'); });
-    botao('LUTAR!', 290, 192, 86, 20, function () {
-      var outros = Q.filter(function (x) { return x !== Q[esc.sel]; });
-      novaLuta(Q[esc.sel], sorteia(outros), esc.dif); vai('vs');
-    }, true);
+    if (!(esc.fase === 'cpu' && esc.sel === esc.p1)) botao('ESCOLHER', 290, 192, 86, 20, function () { vai('escolha'); confirma(); }, true);
   }
   function desenhaVs() {
-    var L = luta, f = fundo(L.c.q);
+    var L = luta, f = fundo(L.mapa);
     g.drawImage(f, 0, 0); g.fillStyle = 'rgba(20,8,14,0.55)'; g.fillRect(0, 0, W, H);
     var k = Math.min(1, eT * 3);
     A.sombra(g, 110 - (1 - k) * 80, 181, 18); A.lutador(g, L.j.q, Math.round(110 - (1 - k) * 80), 180, false, { t: T, parado: true });
@@ -811,6 +858,7 @@
     else if (estado === 'escolha') desenhaEscolha();
     else if (estado === 'vs') desenhaVs();
     else if (estado === 'golpes') desenhaGolpes();
+    else if (estado === 'mapa') desenhaMapa();
     else if (estado === 'luta') desenhaLuta();
     g.restore();
     apresenta();
